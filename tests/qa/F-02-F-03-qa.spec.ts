@@ -216,6 +216,6 @@ test("unknown machine slug and trailing-slash behave", async ({ request }) => {
 });
 
 test("sitemap lists / and /machines", async ({ request }) => {
-  const t = await (await request.get("/sitemap/0.xml")).text();
-  expect(t).toContain("/machines");
+  const t = await (await request.get("/sitemaps/sitemap/0.xml")).text();
+  expect(t).toContain("/machines</loc>");
 });
