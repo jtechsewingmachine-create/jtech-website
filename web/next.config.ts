@@ -42,9 +42,9 @@ const nextConfig: NextConfig = {
   // /path/ to /path, and the registry enforces lowercase paths.
   trailingSlash: false,
 
-  // Fail the production build on type or lint errors rather than shipping them.
+  // Fail the production build on type errors rather than shipping them.
+  // (Next 16 no longer runs a linter during the build, so there is no eslint key.)
   typescript: { ignoreBuildErrors: false },
-  eslint: { ignoreDuringBuilds: false },
 
   // Smaller payloads; the audited site was spending its whole budget on JS.
   compress: true,
