@@ -65,7 +65,7 @@ than no check, because it still reads as though it is protecting you.
 | `lib/seo.ts` | Metadata, Organization + WebSite JSON-LD, breadcrumbs — all generated, never hand-written |
 | `components/Img.tsx` | Images cannot ship JS-dependent, without `alt`, or without dimensions |
 | `app/robots.ts` | AI crawlers allowed on purpose; rendering resources never blocked |
-| `app/sitemap.ts` | Auto-splits at 40,000 URLs, so the 50,000 cap can never be breached silently |
+| `app/sitemaps/sitemap.ts` | Auto-splits at 40,000 URLs, so the 50,000 cap can never be breached silently |
 | `app/sitemap.xml/route.ts` | A real index at the conventional URL, pointing at chunks that resolve |
 | `app/not-found.tsx` | Unknown URLs return a real 404, never a 200 redirect to a parent |
 | `next.config.ts` | Referrer-Policy, HSTS, CSP, nosniff; AVIF/WebP; build fails on type errors |

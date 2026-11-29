@@ -11,8 +11,10 @@ import { indexableRoutes, sitemapChunkIds } from "@/lib/routes";
  * with no error anywhere. Chunking at site.sitemapChunkSize (40,000) means no
  * amount of growth can ever reach the limit.
  *
- * Next generates /sitemap/0.xml, /sitemap/1.xml ... and an index referencing
- * them. With a single chunk you get /sitemap.xml directly.
+ * Next serves the chunks at /sitemaps/sitemap/0.xml, /sitemaps/sitemap/1.xml ...
+ * It does not create an index, so app/sitemap.xml/route.ts serves one at the
+ * conventional /sitemap.xml. The chunks live under /sitemaps/ because Next 16
+ * refuses a metadata sitemap and a route handler at the same /sitemap.xml path.
  */
 export async function generateSitemaps() {
   return sitemapChunkIds(site.sitemapChunkSize).map((id) => ({ id }));
@@ -21,10 +23,10 @@ export async function generateSitemaps() {
 export default async function sitemap({
   id,
 }: {
-  id: number;
+  id: Promise<string>; // Next 16 passes the chunk id as a promise
 }): Promise<MetadataRoute.Sitemap> {
   const all = indexableRoutes();
-  const start = id * site.sitemapChunkSize;
+  const start = Number(await id) * site.sitemapChunkSize;
   const lastModified = new Date();
 
   return all.slice(start, start + site.sitemapChunkSize).map((route) => ({

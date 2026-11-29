@@ -4,7 +4,8 @@ import { sitemapChunkIds } from "@/lib/routes";
 /**
  * The sitemap index at /sitemap.xml.
  *
- * Next's `generateSitemaps` serves the chunks at /sitemap/0.xml, /sitemap/1.xml
+ * Next's `generateSitemaps` (app/sitemaps/sitemap.ts) serves the chunks at
+ * /sitemaps/sitemap/0.xml, /sitemaps/sitemap/1.xml
  * and so on, but it does not create an index, so /sitemap.xml would 404 — while
  * robots.txt points at it and Search Console expects it. That is a dead link
  * handed to Google, and it is silent: nothing warns you.
@@ -23,7 +24,7 @@ export function GET(): Response {
 ${sitemapChunkIds(site.sitemapChunkSize)
   .map(
     (id) =>
-      `  <sitemap>\n    <loc>${absoluteUrl(`/sitemap/${id}.xml`)}</loc>\n    <lastmod>${lastmod}</lastmod>\n  </sitemap>`,
+      `  <sitemap>\n    <loc>${absoluteUrl(`/sitemaps/sitemap/${id}.xml`)}</loc>\n    <lastmod>${lastmod}</lastmod>\n  </sitemap>`,
   )
   .join("\n")}
 </sitemapindex>`;
