@@ -329,17 +329,24 @@ if (!INDEXABLE) {
   }
 }
 
-// The index must exist and must point at chunks that resolve. Production only:
-// a preview deliberately advertises no sitemap.
+// The index must exist, point at chunks that resolve, and those chunks together
+// must list every indexable page. A chunk that loads but is empty passes a
+// status check and still hides the whole site from Google; that happened on the
+// Next 16 upgrade. Production only: a preview deliberately advertises no sitemap.
 const sitemap = INDEXABLE ? await checkStatus("/sitemap.xml", 200, "sitemap") : null;
 if (sitemap) {
   const xml = await sitemap.text();
   const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
   if (locs.length === 0) fail("sitemap", "/sitemap.xml lists no URLs");
+  const listed = new Set();
   for (const loc of locs) {
     const res = await fetch(loc.replace(/^https?:\/\/[^/]+/, BASE));
-    if (!res.ok) fail("sitemap", `references ${loc} but it returns ${res.status}`);
+    if (!res.ok) { fail("sitemap", `references ${loc} but it returns ${res.status}`); continue; }
+    const pages = [...(await res.text()).matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]).pathname);
+    if (pages.length === 0) fail("sitemap", `${loc} lists no pages`);
+    for (const p of pages) listed.add(p);
   }
+  for (const r of routes) if (!listed.has(r.path)) fail("sitemap", `${r.path} is indexable but missing from the sitemap`);
 }
 
 for (const w of warnings) console.warn(`  warn  ${w}`);
