@@ -16,6 +16,7 @@ Main doc: `dev_ref/wireframe output/jtech-website-handoff.md` (called "Blueprint
 | F-07 | Go enquiry API + connect form | F-05 | D-002, D-006, D-030, D-034 | — | No | done | 2026-11-13 |
 | F-08 | SEO + accessibility hardening pass | F-03..F-07 | starter CLAUDE.md, Blueprint §States/a11y findings | — | Yes | done (2026-11-13) | |
 | F-09 | Deploy (web + api) | F-08 | starter README | — | No | done (2026-11-13, preview) | |
+| F-10 | Launch (real content, labels off, paid plans, indexable, Search Console) | F-09 + owner content | `web/FLOW.md` §4, F-09 runbook §Launch | — | Yes | blocked (owner content) | |
 
 ## Feature details
 ### F-00 — Project foundation

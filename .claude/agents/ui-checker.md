@@ -39,6 +39,7 @@ You will be told the feature ID (like `F-03`). Then read:
 5. **UX flow.** The next step is obvious, there are no dead ends, feedback appears after actions, destructive actions ask for confirmation, forms show clear validation messages.
 6. **Accessibility basics.** Inputs have labels, images have alt text, text contrast is readable, keyboard focus is visible and tab order makes sense.
 7. **Copy.** Typos, placeholder text left in ("Lorem ipsum", "TODO"), inconsistent wording or capitalisation.
+8. **Web acceptance checklist.** If the page's design came with a UI Reference Studio handoff, tick every item of its "Web acceptance checklist" against the rendered page, and report each one that fails as High. Check the real-text item with JavaScript off. The approved design image controls the look only; content that differs from the wireframe plan is an issue, not a design choice.
 
 ## Rules
 - Reference the screenshot file and the wireframe file for every visual issue, and say exactly what differs.

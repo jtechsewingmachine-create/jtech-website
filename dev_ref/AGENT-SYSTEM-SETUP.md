@@ -33,6 +33,7 @@ Do the phases below in order. Don't start building features during setup.
    - the data model and APIs
    - every page or screen, and which wireframe or example goes with it
 3. **Check the project state.** Is there existing code? Is it a git repo? Is there a package manager, test framework, linter or formatter set up?
+   - **A public website always starts from the `seo-starter` template.** If the project has no code yet, look for a `seo-starter` folder or `seo-starter.tar.gz`; it is the base, not a reference. If it is missing, ask the human for it before planning. Its `CLAUDE.md` rules and `npm run verify` are non-negotiable for the whole build.
 4. **List gaps and conflicts.** Write down anything missing, unclear or contradictory, like docs that disagree with each other or a page with no wireframe.
 5. **Ask only blocking questions.** If something would stop you from planning features, ask the human now, all in one message. For anything non-blocking, make a sensible choice and record it in `DECISIONS.md` later (Phase 2).
 
@@ -186,6 +187,7 @@ You will be told the feature ID (like `F-03`). Then read:
 7. **Performance red flags.** N+1 queries, loading whole tables, work repeated inside loops, missing pagination, unnecessary re-renders.
 8. **Maintainability.** Duplicated code, functions doing too much, unclear names, dead code, leftover debug logs, TODOs without a note in the handoff.
 9. **Builds and lints.** Run the project's build, type check and linter if they exist. Any failure is Critical.
+10. **SEO gates (websites built from `seo-starter`).** Run `npm run verify`. A failure is Critical, and so is any change that weakens a gate script in `scripts/` or breaks one of the numbered rules in `CLAUDE.md`. Check in particular for text baked into images, content or claims not in the page's wireframe plan, autoplay video or animation on load, and design-tool code pasted in rather than rebuilt (rules 13–17).
 
 ## Rules
 - Only report real problems you can point to. Every issue needs a file and line, and a reference to the doc or rule it breaks where one applies.
@@ -288,6 +290,7 @@ You will be told the feature ID (like `F-03`). Then read:
 5. **UX flow.** The next step is obvious, there are no dead ends, feedback appears after actions, destructive actions ask for confirmation, forms show clear validation messages.
 6. **Accessibility basics.** Inputs have labels, images have alt text, text contrast is readable, keyboard focus is visible and tab order makes sense.
 7. **Copy.** Typos, placeholder text left in ("Lorem ipsum", "TODO"), inconsistent wording or capitalisation.
+8. **Web acceptance checklist.** If the page's design came with a UI Reference Studio handoff, tick every item of its "Web acceptance checklist" against the rendered page, and report each one that fails as High. Check the real-text item with JavaScript off. The approved design image controls the look only; content that differs from the wireframe plan is an issue, not a design choice.
 
 ## Rules
 - Reference the screenshot file and the wireframe file for every visual issue, and say exactly what differs.
@@ -302,7 +305,7 @@ Write your report to `workflow/reports/F-XX/ui-r<N>.md` using `workflow/template
 
 ## Phase 4 — Write `CLAUDE.md`
 
-Create `CLAUDE.md` in the project root with the content below, filled in with the real paths and stack from Phase 1. If a `CLAUDE.md` already exists, merge this in and keep anything useful from the old one.
+Create `CLAUDE.md` in the project root with the content below, filled in with the real paths and stack from Phase 1. If a `CLAUDE.md` already exists, merge this in and keep anything useful from the old one. **On a site built from `seo-starter`, keep the template's sections word for word** (the numbered rules, "Before committing", "Content structure", "Where things live") at the top, and put the Builder rules below them. Never drop, reword or weaken one of the template's rules.
 
 ````markdown
 # Project Rules for the Builder
@@ -336,7 +339,7 @@ You are the Builder. You build features one at a time, following the design docs
 2. **Read.** Read only the doc sections and wireframes for this feature, plus the coding rules.
 3. **Plan.** Write a short plan: the files to create or change, and the order. If the plan departs from the docs, see "Doc changes" below.
 4. **Build.** Work in small steps. After each step, make sure it builds and runs. Write basic tests for your own logic as you go.
-5. **Self-check.** Run the build, the linter or type check, and the full test suite. Fix everything before moving on. Never hand broken code to reviewers.
+5. **Self-check.** Run the build, the linter or type check, and the full test suite. On a `seo-starter` site, also run `npm run verify`; it must pass. Never edit a gate script in `scripts/` to make it pass. Fix everything before moving on. Never hand broken code to reviewers.
 6. **Handoff.** Write `workflow/handoff/F-XX-<short-name>.md` from `workflow/templates/handoff-template.md`. Be specific. Reviewers rely on it.
 7. **Review — Round 1.** Run `code-reviewer` and `qa-tester` on this feature. Also run `ui-checker` if the feature touches any page or screen. Run them in parallel. Tell each one: the feature ID, the round number, and the handoff path.
 8. **Triage.** Read every report.
@@ -382,8 +385,9 @@ The docs are the plan, but they can change as the build teaches us things.
 Create `workflow/FEATURES.md` from the docs:
 
 1. Break the whole application into **features that each take one session or less** and that can be tested on their own. A good feature is a user-visible slice, like "User signup with email verification", not a layer like "all the database models".
-2. Put a **foundation feature first** (`F-00`): project scaffolding, folder structure, config, linter, formatter, test framework, a running "hello world" page, and Playwright installed for screenshots. Everything else depends on it.
+2. Put a **foundation feature first** (`F-00`): project scaffolding, folder structure, config, linter, formatter, test framework, a running "hello world" page, and Playwright installed for screenshots. Everything else depends on it. **For a website, F-00 is the `seo-starter` template itself:** unpack it as the project, set `lib/site.config.ts`, replace the sample routes with the wireframe's registry rows, and confirm `npm run verify` passes before adding anything else.
 3. Order the rest by dependencies, so the core flows get built first.
+   **For a website, the last feature is launch**, following the template's `FLOW.md` sections 2–4 (deploy hidden, monitoring set-up, launch day). Most of its steps are marked **[You]** because they happen in the human's Google, GitHub, Vercel or domain accounts: list those for the human, wait for each to be confirmed, and do only the **[Claude Code]** steps yourself.
 4. Use this format:
 
 ```markdown

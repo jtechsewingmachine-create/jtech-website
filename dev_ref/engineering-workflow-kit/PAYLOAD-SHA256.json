@@ -1,0 +1,13 @@
+{
+  "release": "0.2",
+  "algorithm": "SHA-256",
+  "files": {
+    "CHANGELOG.md": "46a36fe262af13e3dc205273695eae134fe023879cfa7326eb7a881ac402926b",
+    "ENGINEERING-RECORD.template.md": "dfeae6c0133ff0487d86c62b74985d129cfb56d525a8ac17b43a660fedca4730",
+    "ENGINEERING-WORKFLOW.md": "029a4c56a2aa483a1d3fa59d96316281cfe316cb6e65c6b1b3095a46b222a156",
+    "SETUP-INTEGRATION.md": "eaacce6680e564c84f62a0e1bd63c9d6d4ceeed53885ce40e78f29eb4a4c710b",
+    "START-HERE.md": "c9fe482b94eed7fc46367a84c0c726dda367a4571d874bc5ecf2f05c040cb3ba",
+    "review/INPUTS.json": "0415f4f144580b9a2a8f3dbc0d7808f89c046de8b02f905f2fd01a6a8deb47ab",
+    "review/UPDATE-REVIEW.md": "732ea2082af483df62224c6880f6c03a6fff2908d5ce7ebf2a444e3e91d4d638"
+  }
+}

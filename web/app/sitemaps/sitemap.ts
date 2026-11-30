@@ -23,7 +23,7 @@ export async function generateSitemaps() {
 export default async function sitemap({
   id,
 }: {
-  id: Promise<string>; // Next 16 passes the chunk id as a promise
+  id: Promise<string>; // Next 16 passes the chunk id as a promise of a string
 }): Promise<MetadataRoute.Sitemap> {
   const all = indexableRoutes();
   const start = Number(await id) * site.sitemapChunkSize;

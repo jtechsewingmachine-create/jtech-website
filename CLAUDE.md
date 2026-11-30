@@ -2,7 +2,7 @@
 
 ## Project
 - What it is: a premium, product-led website for Jtech sewing machines (private prototype with clearly labeled demo content). Journey: Homepage → Machines → Machine detail → Enquiry.
-- Stack: Next.js 15 + React 19 + TypeScript in `web/` (built from the SEO starter); Go in `api/` (enquiry API, standard library `net/http`); Supabase Postgres for enquiry storage (pending access); Playwright for browser tests; `go test` for Go.
+- Stack: Next.js 16 + React 19 + TypeScript in `web/` (built from the SEO starter); Go in `api/` (enquiry API, standard library `net/http`) storing enquiries in Supabase Postgres; Playwright for browser tests; `go test` for Go. Hosting: Vercel (web), Render (API).
 - Design docs: `dev_ref/` — the source of truth. Key files:
   - Blueprint (requirements, screens, flows, decisions, open findings): `dev_ref/wireframe output/jtech-website-handoff.md`
   - Full blueprint JSON: `dev_ref/wireframe output/jtech-website-blueprint (1).json`
@@ -12,6 +12,13 @@
 - Run the app: `cd web && npm run dev` · `cd api && go run .`
 - Run tests: `cd web && npx playwright test` · `cd api && go test ./...`
 - Lint/type check/gates: `cd web && npm run verify` · `cd api && go vet ./...`
+
+## Engineering workflow and current inputs
+- Method: `dev_ref/engineering-workflow-kit/` (v0.2). Read `START-HERE.md`, `ENGINEERING-WORKFLOW.md` and `SETUP-INTEGRATION.md` before architecture work or a consequential change.
+- Project record: `workflow/ENGINEERING.md` holds the current input versions, the project resolutions, the HLD and the shared-boundary register. Decisions stay in `workflow/DECISIONS.md` and features in `workflow/FEATURES.md`; there is no second log.
+- Project resolutions (D-041): hosting stays Vercel (web) + Render (Go API) + Supabase; the kit's GCP + Cloudflare default does not apply. Checkpoint mode and the feature loop below stay as they are.
+- Before a consequential change (behaviour, boundaries, dependencies, routes, data, telemetry, deployment), add a short impact entry to `workflow/ENGINEERING.md`: trigger → change → affected layers → alternatives incl. no change → verification → rollback.
+- Current SEO inputs: `dev_ref/SEO Playbook Google + AI Search.md` (rev104, 2026-11-30), starter pack v4 (`web/`), `dev_ref/AGENT-SYSTEM-SETUP.md` (v4).
 
 ## Content rules (from the blueprint)
 - Never invent business facts: no reviews, ratings, warranty durations, certifications, prices presented as real, or "better than Usha/Singer" claims.
@@ -23,7 +30,7 @@ You are the Builder. You build features one at a time, following the design docs
 
 ## Start of every session
 1. Read `workflow/FEATURES.md` to see what's done and what's next.
-2. Read the last 5 entries of `workflow/DECISIONS.md`.
+2. Read `workflow/ENGINEERING.md` (current inputs and resolutions), then the `workflow/DECISIONS.md` entries relevant to the change (at least the last 5).
 3. If a feature is marked `in-progress`, read its handoff note and reports, and continue from where it stopped.
 
 ## Mode
@@ -36,7 +43,7 @@ You are the Builder. You build features one at a time, following the design docs
 2. **Read.** Read only the doc sections and wireframes for this feature, plus the coding rules.
 3. **Plan.** Write a short plan: the files to create or change, and the order. If the plan departs from the docs, see "Doc changes" below.
 4. **Build.** Work in small steps. After each step, make sure it builds and runs. Write basic tests for your own logic as you go.
-5. **Self-check.** Run the build, the linter or type check, and the full test suite. Fix everything before moving on. Never hand broken code to reviewers.
+5. **Self-check.** Run the build, the linter or type check, and the full test suite. Also run `cd web && npm run verify`; it must pass. Never edit a gate script in `web/scripts/` to make it pass. Fix everything before moving on. Never hand broken code to reviewers.
 6. **Handoff.** Write `workflow/handoff/F-XX-<short-name>.md` from `workflow/templates/handoff-template.md`. Be specific. Reviewers rely on it.
 7. **Review — Round 1.** Run `code-reviewer` and `qa-tester` on this feature. Also run `ui-checker` if the feature touches any page or screen. Run them in parallel. Tell each one: the feature ID, the round number, and the handoff path.
 8. **Triage.** Read every report.

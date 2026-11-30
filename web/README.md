@@ -26,6 +26,8 @@ Then, in order:
 3. **Create the page files** to match. Each one is three lines of boilerplate:
    `const PATH`, `export const metadata = seoFor(PATH)`, then the component.
 4. **Run `npm run verify`** before you commit anything.
+5. **Follow `FLOW.md`** from here: deploying hidden, the monitoring set-up,
+   launch day in order, and the monthly rhythm after it.
 
 ## The gates
 
@@ -70,7 +72,12 @@ than no check, because it still reads as though it is protecting you.
 | `app/not-found.tsx` | Unknown URLs return a real 404, never a 200 redirect to a parent |
 | `next.config.ts` | Referrer-Policy, HSTS, CSP, nosniff; AVIF/WebP; build fails on type errors |
 | `app/globals.css` | 16px body text, 44px tap targets, no layout shift, no webfont request |
-| `CLAUDE.md` | The twelve rules, so AI-written code does not undo any of the above |
+| `CLAUDE.md` | The seventeen rules, so AI-written code does not undo any of the above |
+| `lib/products.ts`, `/feeds/products.xml` | One product record drives its page, its Product/Offer schema and a Google-format merchant feed (also accepted by ChatGPT shopping). The render check fails if page, schema and feed disagree on price, availability or identifiers, or if a rating is marked up that the page doesn't show. Submit the feed URL in Merchant Center |
+| `scripts/check-live.mjs` | Every six hours against the live domain: down, noindex or `Disallow: /` in production, wrong canonical, missing content, certificate near expiry. A failed run is the alert |
+| `ai-visibility/` | The quarterly check of what ChatGPT, Gemini and Perplexity tell customers, run by Claude in Chrome on the real apps, plus `npm run report:ai` to summarise it |
+| `FLOW.md` | The proven order from build to launch, every account step spelled out, the rhythm after launch, how to change a live site safely, and what to do when the alert email arrives |
+| `scripts/search-report.mjs` | Weekly Search Console report in the playbook's check order, opened as an issue; keeps raw data past Search Console's 16 months |
 
 ## Deliberate choices worth knowing
 
@@ -122,6 +129,8 @@ filter by URL in the vendor's dashboard.** Filtering changes what you look at;
 it collects exactly as much as before, and leaves the same consent surface.
 
 ## After launch
+
+The order, step by step, is in `FLOW.md`. The two things not to skip:
 
 **Add the Search Console property before going live**, and verify it before
 going live. Collection starts when the property is added, not when ownership is

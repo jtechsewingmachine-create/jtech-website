@@ -1,0 +1,27 @@
+{
+  "release": "0.2",
+  "date": "2026-11-30",
+  "inputs": [
+    {
+      "filename": "Engineering-Workflow-and-SEO-Handoff-v0.1.zip",
+      "bytes": 161672,
+      "sha256": "db06f184a09e15548f8855f25777df4155ff187b9b160885bb55c57a56baeab2",
+      "scope": "Previous engineering package; core workflow/template updated; historical SEO audit not re-certified."
+    },
+    {
+      "filename": "starter-pack-2026-11-30-v4.zip",
+      "bytes": 71840,
+      "sha256": "8a2b2a6fec196056b0859409297899d2778020dd872973d463ca10dc4cb5fc70",
+      "scope": "Separate SEO setup; relevant setup/flow instructions inspected; not patched or bundled."
+    },
+    {
+      "filename": "SEO_Playbook_Google_AI_Search_rev104_2026-11-30.md",
+      "bytes": 234687,
+      "sha256": "537bf7b313b86d30e66a6f87fd66a104e7ea5779981ad618cd81fc585d59a06a",
+      "scope": "Separate playbook; setup/stack/pipeline sections inspected; not a full fact audit; not patched or bundled."
+    }
+  ],
+  "seo_source_changes": false,
+  "seo_source_copies_in_package": false,
+  "startup_repository_or_cloud_changes": false
+}

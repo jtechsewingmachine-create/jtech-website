@@ -20,6 +20,7 @@ You will be told the feature ID (like `F-03`). Then read:
 7. **Performance red flags.** N+1 queries, loading whole tables, work repeated inside loops, missing pagination, unnecessary re-renders.
 8. **Maintainability.** Duplicated code, functions doing too much, unclear names, dead code, leftover debug logs, TODOs without a note in the handoff.
 9. **Builds and lints.** Run the project's build, type check and linter if they exist. Any failure is Critical.
+10. **SEO gates.** Run `cd web && npm run verify`. A failure is Critical, and so is any change that weakens a gate script in `web/scripts/` or breaks one of the numbered rules in `web/AGENTS.md`. Check in particular for text baked into images, content or claims not in the page's wireframe plan, autoplay video or animation on load, and design-tool code pasted in rather than rebuilt (rules 13–17).
 
 ## Rules
 - Only report real problems you can point to. Every issue needs a file and line, and a reference to the doc or rule it breaks where one applies.

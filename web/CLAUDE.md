@@ -120,6 +120,8 @@ still reads as if it is protecting you.
 | Sitemap, auto-splitting at 40,000 URLs | `app/sitemaps/sitemap.ts` (chunks), `app/sitemap.xml/route.ts` (index) |
 | Products: one record drives the page, the Product schema (`productJsonLd`) and the merchant feed | `lib/merchant-products.ts` (Jtech's `lib/products.ts` is the demo catalogue, not the feed), `app/feeds/products.xml/route.ts` |
 | Live-site alert check, every six hours | `scripts/check-live.mjs`, `../.github/workflows/live-check.yml` (repo root) |
+| The order from build to launch, how to change a live site, what to do when the alert fires | `FLOW.md` (Jtech: web on Vercel, Go API on Render; workflows at the repo root) |
+| Quarterly AI-visibility check: question template, page scripts, summary | `ai-visibility/`, `scripts/ai-visibility-summary.mjs` |
 | Weekly Search Console report and its kept data | `scripts/search-report.mjs`, `../.github/workflows/search-report.yml` (repo root), `monitoring/` |
 
 Change these in one place. Duplicating a value is how a site ends up telling
