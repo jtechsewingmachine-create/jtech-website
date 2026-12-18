@@ -18,8 +18,8 @@ Main doc: `dev_ref/wireframe output/jtech-website-handoff.md` (called "Blueprint
 | F-09 | Deploy (web + api) | F-08 | starter README | — | No | done (2026-11-13, preview) | |
 | F-10 | Launch (real content, labels off, paid plans, indexable, Search Console) | F-09 + owner content + F-18 | `web/FLOW.md` §4, F-09 runbook §Launch, handoff publish-checks | — | Yes | blocked (owner content) | |
 | F-11 | Request API v2: guest price/video/visit/help requests, idempotent receipt, staff register | F-07 | Handoff SERVICES §3, D-042, D-044, D-046 | — | No | done | 2026-12-18 |
-| F-12 | Shell v2 + English/Kannada: header (Machines · Get embroidery done · Machine help · Find a shop · language), new home | F-11 | Handoff UX-AND-ROUTES §3 home, D-045 | screen `home` | Yes | todo | |
-| F-13 | Embroidery machine page `/machines/embroidery` + "What to check" + price/demo choice | F-12 | UX-AND-ROUTES `emb`, `details`, `price`, `demo`; D03 | `emb`, `details`, `price`, `demo` | Yes | todo | |
+| F-12 | Shell v2 + English/Kannada: header (Machines · Get embroidery done · Machine help · Find a shop · language), new home | F-11 | Handoff UX-AND-ROUTES §3 home, D-045 | screen `home` | Yes | done 2026-12-18 | Reviewed with F-13; also minimal `/embroidery-work` (empty state, noindex) |
+| F-13 | Embroidery machine page `/machines/embroidery` + "What to check" + price/demo choice | F-12 | UX-AND-ROUTES `emb`, `details`, `price`, `demo`; D03 | `emb`, `details`, `price`, `demo` | Yes | done 2026-12-18 | Price chooser shop option waits for F-15/F-16 (D-049) |
 | F-14 | Request composer → review → receipt (direct price, video demo); replaces `/enquiry` form, keeps legacy links | F-11, F-13 | UX-AND-ROUTES form/check/submission/receipt; flow_quote, flow_demo, flow_contents | `direct`, `video`, `pending` | Yes | todo | |
 | F-15 | Find a shop: list first, town/PIN search, no-match/another town, Hubballi visit request (map off) | F-14 | flow_visit, flow_remote; D07 | `shops`, `map`, `away`, `visit` | Yes | todo | |
 | F-16 | Shop introduction (`?shop=`), manual recovery, named-shop recipient behind a switch | F-15 | flow_shop; D06, P01 | `intro`, `partner` | Yes | todo | |

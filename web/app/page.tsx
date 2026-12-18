@@ -1,170 +1,151 @@
 import Link from "next/link";
 import { seoFor } from "@/lib/seo";
-import { products } from "@/lib/products";
+import { getMessages } from "@/lib/i18n";
 import { Img } from "@/components/Img";
-import { ProductGrid } from "@/components/ProductCard";
+import { StitchArt } from "@/components/StitchArt";
 import { FocusOnHash } from "@/components/FocusOnHash";
-import { DemoVideo } from "@/components/DemoVideo";
+import { ArrowRight, Needle, Pin, Tool, Phone } from "@/components/Icons";
 
 const PATH = "/";
 
 export const metadata = seoFor(PATH);
 
-const interests = [
-  "Everyday repairs and alterations",
-  "Learning to sew",
-  "Creative sewing projects",
-];
-
-const pending = ["Product details", "Package contents", "Support information"];
-
-export default function Home() {
-  const hero = products[0]?.images[0];
+/**
+ * Home (handoff screen `home`): two recognisable machine choices, two task rows, an assisted choice at
+ * #choosing-help (kept from the old site), and how asking works. No rotating banners, no price.
+ */
+export default async function Home() {
+  const { t } = await getMessages();
+  const h = t.home;
+  const tag = t.tags;
 
   return (
     <>
-      <section className="hero" aria-labelledby="hero-title">
-        <div className="container hero__inner">
-          <div className="hero__copy">
-            <p className="hero__kicker">Private prototype: sample products and details.</p>
-            <h1 id="hero-title">
-              Find your next Jtech <span className="accent">sewing machine</span>
-            </h1>
-            <p className="hero__lede">
-              Explore machines, understand what&apos;s included, and find out what to consider before
-              choosing.
+      <section className="home-hero" aria-labelledby="home-title">
+        <div className="container home-hero__inner">
+          <div className="home-hero__intro">
+            <p className="place">
+              <Pin />
+              <span>
+                {h.place}
+                <span className="place__note"> · {h.placeNote}</span>
+              </span>
             </p>
-            <p className="hero__note">Demo model · Configuration and price awaiting confirmation</p>
-            <div className="hero__actions">
-              <Link href="/machines" className="btn btn--primary">
-                Explore machines
-              </Link>
-              <Link href="/#choosing-help" className="btn btn--ghost">
-                Help me choose
-              </Link>
-            </div>
+            <h1 id="home-title">{h.title}</h1>
+            <p className="home-hero__lede">{h.lede}</p>
           </div>
-          {hero && (
-            <figure className="hero__media">
-              <div className="hero__frame">
-                <Img
-                  src={hero.src}
-                  alt={hero.alt}
-                  width={hero.width}
-                  height={hero.height}
-                  sizes="(max-width: 48rem) 100vw, 60vw"
-                  priority
-                />
-              </div>
-              <figcaption>Generated studio image of the sample unit</figcaption>
-            </figure>
-          )}
+
+          <div className="choices">
+            <h2 className="choices__q">{h.question}</h2>
+            <ul className="machine-choices" role="list">
+              <li>
+                <Link href="/machines/embroidery" className="machine-card machine-card--emb">
+                  <span className="machine-card__media">
+                    <StitchArt uid="home-emb" />
+                    <span className="media-tag">{tag.art}</span>
+                  </span>
+                  <span className="machine-card__body">
+                    <span className="machine-card__title">{h.emb.title}</span>
+                    <span className="machine-card__sub">{h.emb.sub}</span>
+                    <ArrowRight className="machine-card__arrow" />
+                  </span>
+                </Link>
+              </li>
+              <li>
+                <Link href="/machines" className="machine-card machine-card--sew">
+                  <span className="machine-card__media">
+                    <Img
+                      src="/images/stylish-stitcher-studio.jpg"
+                      alt={h.sewAlt}
+                      width={1800}
+                      height={1316}
+                      sizes="(max-width: 40rem) 40vw, (max-width: 64rem) 45vw, 360px"
+                      priority
+                    />
+                    <span className="media-tag">{tag.studio}</span>
+                  </span>
+                  <span className="machine-card__body">
+                    <span className="machine-card__title">{h.sew.title}</span>
+                    <span className="machine-card__sub">{h.sew.sub}</span>
+                    <ArrowRight className="machine-card__arrow" />
+                  </span>
+                </Link>
+              </li>
+            </ul>
+
+            <ul className="task-rows" role="list">
+              <li>
+                <Link href="/embroidery-work" className="task-row">
+                  <span className="task-row__icon">
+                    <Needle />
+                  </span>
+                  <span className="task-row__text">
+                    <span className="task-row__title">{h.work.title}</span>
+                    <span className="task-row__sub">{h.work.sub}</span>
+                  </span>
+                  <ArrowRight className="task-row__arrow" />
+                </Link>
+              </li>
+              <li>
+                <Link href="/support" className="task-row">
+                  <span className="task-row__icon">
+                    <Tool />
+                  </span>
+                  <span className="task-row__text">
+                    <span className="task-row__title">{h.help.title}</span>
+                    <span className="task-row__sub">{h.help.sub}</span>
+                  </span>
+                  <ArrowRight className="task-row__arrow" />
+                </Link>
+              </li>
+            </ul>
+          </div>
         </div>
       </section>
 
-      <section className="container section" aria-labelledby="choosing-help">
+      <section className="container section unsure" aria-labelledby="choosing-help">
         <FocusOnHash id="choosing-help" />
-        <h2 id="choosing-help" tabIndex={-1}>
-          What would you like to <span className="accent">sew?</span>
-        </h2>
-        <p className="lede">Start with the projects you have in mind.</p>
-        <ol className="interests">
-          {interests.map((label, i) => (
-            <li key={label}>
-              <span className="interests__num" aria-hidden="true">
-                {String(i + 1).padStart(2, "0")}
-              </span>
-              {label}
-            </li>
-          ))}
-        </ol>
-        <div className="rule-row">
-          <p className="small">Illustrative interests; model suitability is not yet verified.</p>
-          <Link href="/machines" className="link-arrow">
-            Explore all machines
+        <div className="unsure__head">
+          <h2 id="choosing-help" tabIndex={-1}>
+            {h.unsure.title}
+          </h2>
+          <p className="lede">{h.unsure.lede}</p>
+        </div>
+        <div className="compare">
+          <div className="compare__item">
+            <h3>{h.unsure.embTitle}</h3>
+            <p>{h.unsure.emb}</p>
+          </div>
+          <div className="compare__item">
+            <h3>{h.unsure.sewTitle}</h3>
+            <p>{h.unsure.sew}</p>
+          </div>
+        </div>
+        <div className="unsure__ask">
+          <p>{h.unsure.askNote}</p>
+          <Link href="/enquiry?intent=general" className="btn btn--outline">
+            <Phone />
+            {h.unsure.ask}
           </Link>
         </div>
       </section>
 
-      <section className="container section" aria-labelledby="demo-range">
-        <h2 id="demo-range">
-          Explore the <span className="accent">demo range</span>
-        </h2>
-        <p className="lede">Three sample models for exploring the catalogue.</p>
-        {products.length > 0 ? (
-          <ProductGrid items={products} />
-        ) : (
-          <div className="empty-state">
-            <h3>Machine information is not available</h3>
-            <p>No demo machine summaries are available. Support is still available while catalogue information is prepared.</p>
-            <Link href="/support" className="btn btn--primary">
-              View support information
-            </Link>
-          </div>
-        )}
-      </section>
-
-      <section className="band band--dark" aria-labelledby="in-action">
-        <div className="container band__inner">
-          <div>
-            <h2 id="in-action">
-              See the details <span className="accent">in action</span>
-            </h2>
-            <p>
-              A short clip of a sewing-machine needle hemming denim, used here to preview how product
-              demonstrations will appear.
-            </p>
-            <p className="band__muted">
-              Generated video for layout preview. It is not a recorded demonstration and does not show
-              how any Jtech machine performs.
-            </p>
-            {products[0] && (
-              <Link href={`/machines/${products[0].slug}`} className="link-arrow">
-                See product details
-              </Link>
-            )}
-          </div>
-          <figure className="video">
-            <DemoVideo
-              src="/media/hemming-demo.mp4"
-              poster="/images/hemming-demo-poster.jpg"
-              describedBy="in-action-desc"
-            />
-            <figcaption id="in-action-desc">
-              Text description: a presser foot guides the folded hem of blue denim while the needle
-              stitches along the edge. No sound.
-            </figcaption>
-          </figure>
-        </div>
-      </section>
-
-      <section className="band band--light" aria-labelledby="choosing">
+      <section className="how" aria-labelledby="how-title">
         <div className="container">
-          <h2 id="choosing">
-            Know what you&apos;re <span className="accent">choosing</span>
-          </h2>
-          <p className="lede">
-            Product details, package contents and support information are awaiting confirmation.
-          </p>
-          <ul className="pending-grid">
-            {pending.map((label) => (
-              <li key={label}>
-                <strong>{label}</strong>
-                <span>awaiting confirmation</span>
+          <h2 id="how-title">{h.how.title}</h2>
+          <ol className="how__steps">
+            {h.how.steps.map((s, i) => (
+              <li key={s.title}>
+                <span className="how__num" aria-hidden="true">
+                  {i + 1}
+                </span>
+                <h3>{s.title}</h3>
+                <p>{s.text}</p>
               </li>
             ))}
-          </ul>
-          <Link href="/support" className="link-arrow">
-            View support information
-          </Link>
+          </ol>
+          <p className="how__note">{h.how.note}</p>
         </div>
-      </section>
-
-      <section className="container locations-strip" aria-label="Locations">
-        <Link href="/locations" className="locations-strip__link link-arrow">
-          View locations
-        </Link>
-        <p className="small">Clearly fictional prototype locations.</p>
       </section>
     </>
   );

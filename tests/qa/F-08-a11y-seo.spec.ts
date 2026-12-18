@@ -58,8 +58,8 @@ test.describe("reduced motion", () => {
     await page.goto("/");
     expect(await page.evaluate(() => matchMedia("(prefers-reduced-motion: reduce)").matches)).toBe(true);
     expect(await page.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior)).toBe("auto");
-    expect(await page.locator("video").evaluate((v: HTMLVideoElement) => v.paused && !v.autoplay)).toBe(true);
-    await page.getByRole("link", { name: "Help me choose" }).click();
+    await expect(page.locator("video[autoplay]")).toHaveCount(0);
+    await page.goto("/#choosing-help");
     await expect(page.locator("#choosing-help")).toBeFocused();
   });
 });
@@ -99,32 +99,20 @@ test("social card image and icons resolve", async ({ request, page }) => {
   expect(org.logo).toMatch(/\.png$/); // Google wants a raster logo for Organization
 });
 
-test("hero image is not hidden by a mis-prefixed mask-composite (Safari regression)", async ({ page }) => {
+test("home photo is not hidden by a mis-prefixed mask-composite (Safari regression)", async ({ page }) => {
   await page.goto("/");
-  const css = await page.locator(".hero__media img").evaluate((i) => {
+  const css = await page.locator(".machine-card--sew img").evaluate((i) => {
     const c = getComputedStyle(i) as CSSStyleDeclaration & { webkitMaskComposite?: string };
     return { mc: c.maskComposite, wmc: c.webkitMaskComposite ?? "" };
   });
   expect(css.wmc).not.toContain("source-in");
   expect(css.mc).not.toContain("intersect");
-  const img = page.locator(".hero__media img");
+  const img = page.locator(".machine-card--sew img");
   await expect(img).toBeVisible();
   await expect.poll(() => img.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0)).toBe(true);
   const box = (await img.boundingBox())!;
-  expect(box.height).toBeGreaterThan(150);
+  expect(box.height).toBeGreaterThan(100); // the phone card's image is a 36%-wide column
   // A masked-out image renders as flat backdrop, which compresses to a tiny PNG.
-  expect((await img.screenshot()).length).toBeGreaterThan(20_000);
+  expect((await img.screenshot()).length).toBeGreaterThan(8_000);
 });
 
-test.describe("no JS", () => {
-  test.use({ javaScriptEnabled: false });
-  test("keyboard focus on the native-controls video shows a ring on its frame", async ({ page, isMobile, browserName }) => {
-    test.skip(isMobile || browserName === "webkit", "keyboard focus; Safari does not tab to media");
-    await page.goto("/");
-    const video = page.locator(".video__frame video");
-    await video.focus();
-    await expect(video).toBeFocused();
-    const o = await page.locator(".video__frame").evaluate((f) => getComputedStyle(f).outlineStyle + " " + getComputedStyle(f).outlineWidth);
-    expect(o).toBe("solid 3px");
-  });
-});

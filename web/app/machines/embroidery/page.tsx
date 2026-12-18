@@ -1,0 +1,157 @@
+import Link from "next/link";
+import { seoFor, breadcrumbJsonLd } from "@/lib/seo";
+import { getMessages } from "@/lib/i18n";
+import { StitchArt } from "@/components/StitchArt";
+import { FocusOnHash } from "@/components/FocusOnHash";
+import { ArrowRight, Check, Doc, Store, Video } from "@/components/Icons";
+
+const PATH = "/machines/embroidery";
+
+export const metadata = seoFor(PATH);
+
+/**
+ * Embroidery machine (handoff screens `emb`, `details`, `demo`; D03).
+ * Private quote only: no price, starting price, offer schema, cart or EMI anywhere on this page or in its
+ * data. Photos are held for approval (D-043), so the proof panel is a labelled illustration plus a route to
+ * a video demo. Visits in Hubballi are off until a staffed site is verified (VISIT_REQUESTS).
+ */
+export default async function EmbroideryMachinePage() {
+  const { t } = await getMessages();
+  const e = t.emb;
+
+  return (
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd(PATH)) }} />
+
+      <nav aria-label="Breadcrumb" className="container breadcrumb">
+        <ol>
+          <li>
+            <Link href="/machines">{e.crumbMachines}</Link>
+          </li>
+          <li>
+            <span aria-current="page">{e.crumb}</span>
+          </li>
+        </ol>
+      </nav>
+
+      <section className="container product-hero" aria-labelledby="emb-title">
+        <figure className="product-hero__media">
+          <div className="art-frame">
+            <StitchArt uid="emb-hero" label={e.artLabel} />
+            <span className="media-tag" aria-hidden="true">
+              {t.tags.art}
+            </span>
+          </div>
+          <figcaption>
+            <strong>{e.photoPending}</strong> {e.photoPendingNote}
+          </figcaption>
+        </figure>
+
+        <div className="product-hero__info">
+          <p className="eyebrow">{e.eyebrow}</p>
+          <h1 id="emb-title">{e.title}</h1>
+          <p className="id-chip">{e.id}</p>
+          <p className="product-hero__lede">{e.lede}</p>
+          <div className="cta-stack">
+            <Link href="/enquiry?intent=price&product=embroidery" className="btn btn--primary btn--lg">
+              {e.price}
+              <ArrowRight />
+            </Link>
+            <p className="cta-note">{e.priceNote}</p>
+            <Link href="#demo" className="btn btn--outline btn--lg">
+              <Video />
+              {e.demo}
+            </Link>
+          </div>
+          <p className="aside-note">{e.noPublicPrice}</p>
+        </div>
+      </section>
+
+      <section className="container section steps-band" aria-labelledby="steps-title">
+        <h2 id="steps-title">{e.stepsTitle}</h2>
+        <ol className="steps">
+          {e.steps.map((s, i) => (
+            <li key={s}>
+              <span className="steps__num" aria-hidden="true">
+                {i + 1}
+              </span>
+              <p>{s}</p>
+            </li>
+          ))}
+        </ol>
+        <p className="callout">{e.india}</p>
+      </section>
+
+      <section className="section demo-section" aria-labelledby="demo">
+        <div className="container">
+          <FocusOnHash id="demo" />
+          <h2 id="demo" tabIndex={-1}>
+            {e.demoTitle}
+          </h2>
+          <p className="lede">{e.demoLede}</p>
+          <ul className="option-cards" role="list">
+            <li className="option-card">
+              <span className="option-card__icon">
+                <Video />
+              </span>
+              <h3>{e.video.title}</h3>
+              <p>{e.video.text}</p>
+              <Link href="/enquiry?intent=video&product=embroidery" className="btn btn--primary">
+                {e.video.cta}
+                <ArrowRight />
+              </Link>
+            </li>
+            <li className="option-card option-card--off">
+              <span className="option-card__icon">
+                <Store />
+              </span>
+              <h3>{e.visit.title}</h3>
+              <p>{e.visit.text}</p>
+              <p className="option-card__alt">{e.visit.alt}</p>
+            </li>
+          </ul>
+          <p className="wait-note">{e.waitNote}</p>
+          <div className="design-note">
+            <h3>{e.design.title}</h3>
+            <p>{e.design.text}</p>
+          </div>
+        </div>
+      </section>
+
+      <section className="container section checklist-section" aria-labelledby="included">
+        <FocusOnHash id="included" />
+        <div className="checklist-section__head">
+          <span className="checklist-section__icon">
+            <Doc />
+          </span>
+          <div>
+            <h2 id="included" tabIndex={-1}>
+              {e.checkTitle}
+            </h2>
+            <p className="lede">{e.checkLede}</p>
+          </div>
+        </div>
+        <ul className="checklist" role="list">
+          {e.checks.map((c) => (
+            <li key={c.title}>
+              <Check />
+              <div>
+                <h3>{c.title}</h3>
+                <p>{c.text}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+        <div className="link-row">
+          <Link href="/enquiry?intent=price&product=embroidery" className="btn btn--primary">
+            {e.checkAsk}
+            <ArrowRight />
+          </Link>
+          <Link href="#emb-title" className="link-arrow">
+            {e.checkBack}
+          </Link>
+        </div>
+      </section>
+    </>
+  );
+}

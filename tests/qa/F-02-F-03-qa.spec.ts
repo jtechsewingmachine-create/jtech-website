@@ -99,15 +99,13 @@ test("internal links resolve (detail pages are F-04, expected 404)", async ({ pa
   expect(bad).toEqual([]);
 });
 
-test("static media is served: images, poster, mp4 with correct type", async ({ request }) => {
-  for (const f of ["hemming-demo-poster.jpg", "sample-front.jpg", "stylish-stitcher-studio.jpg", "sample-dials.jpg", "sample-needle-plate.jpg", "sample-logo-panel.jpg", "sample-side.jpg"]) {
+test("static media is served; the retired demo video is gone (D-048)", async ({ request }) => {
+  for (const f of ["sample-front.jpg", "stylish-stitcher-studio.jpg", "sample-dials.jpg", "sample-needle-plate.jpg", "sample-logo-panel.jpg", "sample-side.jpg"]) {
     const r = await request.get(`/images/${f}`);
     expect(r.status(), f).toBe(200);
     expect(r.headers()["content-type"]).toContain("image/");
   }
-  const v = await request.get("/media/hemming-demo.mp4", { headers: { Range: "bytes=0-99" } });
-  expect([200, 206]).toContain(v.status());
-  expect(v.headers()["content-type"]).toContain("video/mp4");
+  expect((await request.get("/media/hemming-demo.mp4")).status()).toBe(404);
 });
 
 test("machines listing: exact card content, heading structure and honesty labels", async ({ page }) => {
@@ -134,19 +132,14 @@ test("machines h1 carries the registered target query 'jtech sewing machine mode
   expect((await page.locator("h1").innerText()).toLowerCase()).toContain("models");
 });
 
-test("Help me choose: double click, repeat click and back/forward keep working", async ({ page }) => {
+test("home choice cards: double click and back/forward keep working", async ({ page }) => {
   await page.goto("/");
-  const link = page.getByRole("link", { name: "Help me choose" });
-  await link.dblclick();
-  await expect(page.locator("#choosing-help")).toBeFocused();
-  await page.locator("#demo-range").focus();
-  await link.click();
-  await expect(page.locator("#choosing-help")).toBeFocused();
-  await page.goto("/machines");
+  await page.locator(".machine-card--emb").dblclick();
+  await expect(page).toHaveURL(/\/machines\/embroidery$/);
   await page.goBack();
-  await expect(page).toHaveURL(/127\.0\.0\.1:3100\/(#choosing-help)?$/);
+  await expect(page).toHaveURL(/127\.0\.0\.1:3100\/$/);
   await page.goForward();
-  await expect(page).toHaveURL(/\/machines/);
+  await expect(page).toHaveURL(/\/machines\/embroidery$/);
 });
 
 test("direct load of /#choosing-help focuses heading; unknown hash does not throw", async ({ page }) => {
@@ -167,38 +160,9 @@ test("keyboard: heading focus is visible and Tab continues from it", async ({ pa
   expect(tag).toBe("A");
 });
 
-test("video: Play button is keyboard operable and never autoplays; no layout jump on failure", async ({ page }) => {
-  await page.goto("/");
-  const btn = page.getByRole("button", { name: "Play video" });
-  await btn.focus();
-  await expect(btn).toBeFocused();
-  await page.keyboard.press("Enter");
-  const canPlay = await page.evaluate(() => document.createElement("video").canPlayType('video/mp4; codecs="avc1.42E01E"'));
-  if (!canPlay) await expect(page.getByRole("status")).toContainText("could not play");
-  else await expect(page.getByRole("button", { name: "Pause video" })).toBeVisible();
-});
-
-test("video failure: after failure there is no way to retry (button removed)", async ({ page }) => {
-  await page.goto("/");
-  const canPlay = await page.evaluate(() => document.createElement("video").canPlayType('video/mp4; codecs="avc1.42E01E"'));
-  test.skip(!!canPlay, "codec present; failure path not reachable");
-  await page.getByRole("button", { name: "Play video" }).click();
-  await expect(page.getByRole("status")).toBeVisible();
-  // Documented design choice: the status replaces the button. Verify text stays helpful.
-  await expect(page.getByRole("status")).toContainText("still image and description remain available");
-});
-
-test("video blocked network: failure message appears", async ({ page }) => {
-  await page.route("**/media/hemming-demo.mp4", (r) => r.abort());
-  await page.goto("/");
-  await page.getByRole("button", { name: "Play video" }).click();
-  await expect(page.getByRole("status")).toContainText("could not play");
-});
-
 test("reduced motion: page still works", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/");
-  await page.getByRole("link", { name: "Help me choose" }).click();
+  await page.goto("/#choosing-help");
   await expect(page.locator("#choosing-help")).toBeFocused();
 });
 

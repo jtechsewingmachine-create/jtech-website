@@ -1,25 +1,34 @@
 /*
- * Jtech brand layer on top of the SEO starter's rules: 16px minimum body text,
- * 44px minimum tap targets, visible focus, no layout shift.
- * Light theme only: the brand design (dev_ref/UI ref) is light with one dark band.
+ * Jtech design system (F-12). Warm paper, ink and the logo's red, with gold "thread" as a quiet accent.
+ * Starter rules still hold: 16px+ body text, 44px+ tap targets (46px primary), visible focus, no layout
+ * shift. Kannada: no negative letter-spacing, taller lines (handoff UX §English and Kannada).
  */
 
 :root {
-  --font-stack: var(--font-sans, ui-sans-serif), system-ui, -apple-system,
+  --font-stack: var(--font-text, ui-sans-serif), var(--font-kn, sans-serif), system-ui, -apple-system,
     "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --fg: #141414;
-  --bg: #ffffff;
-  --muted: #595959; /* 7:1 on white */
-  --red: #c8161d; /* headings accent + primary button, 5.6:1 on white */
+  --font-head: var(--font-display, ui-sans-serif), var(--font-kn, sans-serif), system-ui, -apple-system,
+    "Segoe UI", Roboto, Arial, sans-serif;
+  --fg: #1c1714; /* ink */
+  --bg: #fbf8f3; /* warm paper */
+  --card: #ffffff;
+  --muted: #5e544d; /* 6.9:1 on paper */
+  --red: #c8161d; /* logo red: primary buttons, accents. 5.3:1 on paper, 5.6:1 on white */
   --red-dark: #a3121a;
+  --red-tint: #fbece8;
   --logo-red: #b3121d;
-  --surface: #f2f2f2;
-  --dark: #1e1e1e;
-  --on-dark: #f5f5f5;
-  --on-dark-muted: #bdbdbd;
-  --border: #d9d9d9;
-  --container: 76rem;
-  --header-h: 6rem;
+  --gold: #c99a3b; /* decorative thread only, never text */
+  --surface: #f3ede4; /* warm sand bands */
+  --dark: #1c1714;
+  --on-dark: #f7f1ea;
+  --on-dark-muted: #cbbfb3; /* 9:1 on ink */
+  --border: #e4dacd;
+  --border-strong: #cfc2b2;
+  --radius: 18px;
+  --radius-sm: 12px;
+  --shadow: 0 1px 2px rgb(28 23 20 / 0.05), 0 10px 28px -14px rgb(28 23 20 / 0.28);
+  --container: 74rem;
+  --header-h: 4.5rem;
   color-scheme: light;
 }
 
@@ -43,22 +52,26 @@ html {
 
 body {
   margin: 0;
-  /* Footer sits at the bottom even on short pages. */
   min-height: 100vh;
   display: flex;
   flex-direction: column;
   background: var(--bg);
   color: var(--fg);
   font-family: var(--font-stack);
-  font-size: 1rem;
+  font-size: 1.0625rem; /* 17px */
   line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+:lang(kn) body,
+body:lang(kn) {
+  line-height: 1.75;
 }
 
 .container {
   max-width: var(--container);
   margin: 0 auto;
-  /* 16px side gutter on phones, more on wide screens. */
-  padding-inline: clamp(1rem, 4vw, 3rem);
+  padding-inline: clamp(1.0625rem, 4vw, 2.125rem); /* 17px phones, 34px wide (handoff layout) */
 }
 
 main {
@@ -73,28 +86,35 @@ main:focus {
 h1,
 h2,
 h3 {
+  font-family: var(--font-head);
   font-weight: 800;
-  line-height: 1.1;
+  line-height: 1.12;
   letter-spacing: -0.02em;
   text-wrap: balance;
   margin: 0 0 0.75rem;
 }
 
 h1 {
-  font-size: clamp(2.25rem, 6vw, 4rem);
+  font-size: clamp(2.125rem, 5.5vw, 3.75rem);
 }
 
 h2 {
-  font-size: clamp(1.75rem, 4vw, 2.75rem);
+  font-size: clamp(1.625rem, 3.6vw, 2.5rem);
 }
 
 h3 {
-  font-size: 1.25rem;
+  font-size: 1.1875rem;
   font-weight: 700;
-  letter-spacing: 0;
+  letter-spacing: -0.005em;
 }
 
-/* Red accent words in headings: <span className="accent">sew?</span> */
+/* Kannada: no negative tracking, roomier lines so vowel signs are never clipped. */
+:lang(kn) :is(h1, h2, h3, .machine-card__title, .task-row__title) {
+  letter-spacing: 0;
+  line-height: 1.35;
+  font-weight: 700;
+}
+
 .accent {
   color: var(--red);
 }
@@ -131,6 +151,12 @@ svg {
   height: auto;
 }
 
+.icon {
+  width: 1.25em;
+  height: 1.25em;
+  flex: none;
+}
+
 :focus-visible {
   outline: 3px solid var(--focus, var(--red));
   outline-offset: 3px;
@@ -139,17 +165,21 @@ svg {
 /* --- Buttons and text links --- */
 
 .btn {
-  gap: 0.5rem;
+  gap: 0.6rem;
   justify-content: center;
-  padding: 0.75rem 1.75rem;
-  border: 1px solid var(--fg);
-  border-radius: 2px;
-  background: var(--bg);
+  min-height: 48px;
+  padding: 0.7rem 1.4rem;
+  border: 1.5px solid var(--fg);
+  border-radius: var(--radius-sm);
+  background: var(--card);
   color: var(--fg);
   font: inherit;
-  font-weight: 600;
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: center;
   text-decoration: none;
   cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s;
 }
 
 .btn:hover {
@@ -167,10 +197,25 @@ svg {
   border-color: var(--red-dark);
 }
 
-/* Underlined link with an arrow, as in the UI reference ("View machine details →"). */
+.btn--outline {
+  background: transparent;
+  border-color: var(--border-strong);
+}
+
+.btn--outline:hover {
+  border-color: var(--fg);
+  background: var(--card);
+}
+
+.btn--lg {
+  min-height: 54px;
+  padding-inline: 1.6rem;
+  font-size: 1.0625rem;
+}
+
 .link-arrow {
   gap: 0.75rem;
-  font-weight: 600;
+  font-weight: 700;
   text-decoration: underline;
   text-decoration-thickness: 1px;
 }
@@ -180,9 +225,10 @@ svg {
   content: "→" / ""; /* decorative: keep the arrow out of the accessible name */
   text-decoration: none;
   display: inline-block;
+  color: var(--red);
 }
 
-/* --- Skip link --- */
+/* --- Skip link and preview bar --- */
 
 .skip-link {
   position: absolute;
@@ -198,51 +244,163 @@ svg {
   top: 0.5rem;
 }
 
-/* --- Header --- */
+.preview-bar {
+  margin: 0;
+  padding: 0.4rem 1rem;
+  background: var(--dark);
+  color: var(--on-dark-muted);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  text-align: center;
+}
+
+/* --- Header: logo · three tasks · Find a shop + language --- */
 
 .site-header {
   position: sticky;
   top: 0;
   z-index: 50;
-  background: var(--bg);
+  background: rgb(255 255 255 / 0.94);
+  backdrop-filter: saturate(1.4) blur(10px);
   border-bottom: 1px solid var(--border);
 }
 
 .site-header__inner {
-  display: flex;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  grid-template-areas: "logo nav utils";
   align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
+  gap: 0.5rem 2rem;
   min-height: var(--header-h);
-  padding-block: 0.5rem;
+  padding-block: 0.35rem;
+}
+
+.site-header__logo {
+  grid-area: logo;
 }
 
 .site-header__logo svg {
-  width: clamp(7.5rem, 12vw, 10.5rem);
+  width: clamp(6.25rem, 10vw, 8rem);
+}
+
+.site-nav {
+  grid-area: nav;
 }
 
 .site-nav ul {
   display: flex;
-  gap: clamp(0.75rem, 2.5vw, 2rem);
+  gap: 0.25rem;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .site-nav a {
-  font-size: 0.95rem;
-  font-weight: 500;
+  padding: 0.35rem 0.85rem;
+  border-radius: 999px;
+  font-size: 0.975rem;
+  font-weight: 600;
   text-decoration: none;
   white-space: nowrap;
 }
 
 .site-nav a:hover {
-  color: var(--red);
+  background: var(--surface);
+}
+
+.site-nav a[aria-current="page"] {
+  background: var(--red-tint);
+  color: var(--red-dark);
+}
+
+.site-header__utils {
+  grid-area: utils;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.util-link {
+  gap: 0.4rem;
+  padding-inline: 0.5rem;
+  color: var(--red-dark);
+  font-weight: 700;
+  font-size: 0.95rem;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.util-link:hover {
   text-decoration: underline;
 }
 
-/* Phones: the four links move to their own row under the logo. No menu to open.
-   The header stops being sticky so it never covers a fifth of a small screen. */
+.lang-switch {
+  gap: 0.45rem;
+  padding: 0.25rem 0.9rem 0.25rem 0.35rem;
+  border: 1.5px solid var(--border-strong);
+  border-radius: 999px;
+  background: var(--card);
+  font-weight: 700;
+  font-size: 0.95rem;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.lang-switch:hover {
+  border-color: var(--fg);
+}
+
+.lang-switch__glyph {
+  display: inline-grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--red-tint);
+  color: var(--red-dark);
+  font-size: 0.95rem;
+  line-height: 1;
+}
+
+/* Phones and tablets: tasks get their own row under the logo, as equal tabs. No menu to open (D-011). */
+@media (max-width: 56rem) {
+  .site-header__inner {
+    grid-template-columns: auto 1fr;
+    grid-template-areas:
+      "logo utils"
+      "nav nav";
+    column-gap: 0.5rem;
+  }
+
+  .site-header__utils {
+    justify-self: end;
+  }
+
+  .site-nav {
+    margin-inline: -0.25rem;
+    padding-bottom: 0.15rem;
+  }
+
+  /* Columns size to their labels, so the longest ("Get embroidery done") keeps one line on a 360px+ phone. */
+  .site-nav ul {
+    display: grid;
+    grid-template-columns: repeat(3, auto);
+    justify-content: space-between;
+  }
+
+  .site-nav a {
+    justify-content: center;
+    width: 100%;
+    padding: 0.3rem 0.35rem;
+    border-radius: 10px;
+    font-size: 0.875rem;
+    text-align: center;
+    white-space: nowrap;
+    line-height: 1.25;
+  }
+}
+
+/* Phones: the header scrolls away so it never covers a fifth of a small screen. */
 @media (max-width: 40rem) {
   :root {
     --header-h: 0rem;
@@ -250,58 +408,85 @@ svg {
 
   .site-header {
     position: static;
-  }
-
-  .site-header__inner {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 0;
+    backdrop-filter: none;
+    background: var(--card);
   }
 
   .site-header__logo svg {
-    width: 6.5rem;
+    width: 5.75rem;
   }
 
-  .site-nav ul {
-    flex-wrap: wrap;
-    justify-content: space-between;
-    column-gap: 0.5rem;
-  }
-
-  .site-nav a {
-    font-size: 0.9375rem;
+  .util-link span {
+    font-size: 0.9rem;
   }
 }
 
-/* Smallest phones: shrink nav labels so all four stay on one row. */
-@media (max-width: 23rem) {
+/* Smallest phones: icon-only shop link (its name stays for assistive tech). */
+@media (max-width: 23.5rem) {
+  .site-nav ul {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
   .site-nav a {
-    font-size: 0.8125rem;
+    white-space: normal;
+  }
+
+  .util-link span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .util-link {
+    min-width: 44px;
+    justify-content: center;
   }
 }
 
 /* --- Footer --- */
 
 .site-footer {
+  position: relative;
   background: var(--dark);
   color: var(--on-dark);
-  --focus: var(--on-dark); /* red is 2.85:1 on dark, under WCAG 1.4.11's 3:1 */
-  padding-block: 3rem 1.5rem;
+  --focus: var(--on-dark); /* red is under 3:1 on ink (WCAG 1.4.11) */
+  padding-block: 3.5rem 1.75rem;
+  margin-top: clamp(2rem, 6vw, 4rem);
+}
+
+/* UI-13: when a page ends on a dark band, the footer follows it directly (no empty strip of paper). */
+main:has(> .how:last-child) + .site-footer {
+  margin-top: 0;
+}
+
+/* Signature: a line of gold running stitch along the top edge. */
+.site-footer::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: repeating-linear-gradient(90deg, var(--gold) 0 14px, transparent 14px 22px);
 }
 
 .site-footer__inner {
   display: grid;
-  grid-template-columns: minmax(10rem, 1fr) 3fr;
-  gap: 2rem;
+  grid-template-columns: minmax(14rem, 1.1fr) 2fr;
+  gap: 2.5rem;
 }
 
-.site-footer__logo {
-  align-self: start;
+.site-footer__brand p {
+  max-width: 24rem;
+  margin-top: 1rem;
+  color: var(--on-dark-muted);
+  font-size: 0.95rem;
 }
 
 .site-footer__logo svg {
-  width: 8rem;
-  --logo-red: #e0262e; /* lifted for contrast on the dark band */
+  width: 7.5rem;
+  --logo-red: #e0262e; /* lifted for contrast on ink */
 }
 
 .site-footer__nav {
@@ -310,18 +495,19 @@ svg {
   gap: 1.5rem;
 }
 
-.site-footer__nav > div + div {
-  border-left: 1px solid #444;
-  padding-left: 1.5rem;
-}
-
 .site-footer h2 {
+  font-family: var(--font-stack);
   font-size: 0.8rem;
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--on-dark-muted);
   margin-bottom: 0.5rem;
+}
+
+:lang(kn) .site-footer h2 {
+  letter-spacing: 0;
+  font-size: 0.9rem;
 }
 
 .site-footer ul {
@@ -344,6 +530,8 @@ svg {
   justify-content: space-between;
   gap: 0.5rem 2rem;
   margin-top: 2.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid rgb(255 255 255 / 0.12);
   font-size: 0.85rem;
   color: var(--on-dark-muted);
 }
@@ -352,18 +540,37 @@ svg {
   margin: 0;
 }
 
-@media (max-width: 40rem) {
+.site-footer li + li {
+  margin-top: 0.25rem;
+}
+
+.site-footer li a {
+  line-height: 1.3;
+}
+
+@media (max-width: 56rem) {
   .site-footer__inner {
     grid-template-columns: 1fr;
+    gap: 2rem;
   }
+}
 
+@media (max-width: 40rem) {
   .site-footer__nav {
     grid-template-columns: 1fr 1fr;
   }
+}
 
-  .site-footer__nav > div + div {
-    border-left: 0;
-    padding-left: 0;
+@media (max-width: 23.5rem) {
+  .site-footer__nav {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (min-width: 40.01rem) and (max-width: 56rem) {
+  .site-nav ul {
+    justify-content: start;
+    column-gap: 0.75rem;
   }
 }
 
@@ -569,170 +776,6 @@ svg {
   margin: 0;
 }
 
-.btn--ghost {
-  background: transparent;
-  border-color: currentColor;
-  color: inherit;
-}
-
-.btn--ghost:hover {
-  background: rgb(255 255 255 / 0.08);
-}
-
-/* --- Home hero: dark, so the studio image (dark backdrop) bleeds into it --- */
-
-.hero {
-  background: #18181b; /* sampled from the studio image backdrop */
-  color: var(--on-dark);
-  --focus: var(--on-dark);
-  overflow: hidden;
-}
-
-.hero__inner {
-  display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  align-items: center;
-  gap: 2rem;
-  min-height: min(44rem, 85vh);
-  padding-block: 3rem;
-}
-
-.hero .accent {
-  color: #ef3b42; /* lifted red: 5.1:1 on the dark hero */
-}
-
-.hero__kicker,
-.hero__note {
-  font-size: 0.875rem;
-  color: var(--on-dark-muted);
-}
-
-.hero__lede {
-  font-size: 1.15rem;
-  max-width: 34ch;
-}
-
-.hero__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1rem;
-  margin-top: 1.5rem;
-}
-
-.hero__media {
-  margin: 0 -10% 0 0;
-}
-
-.hero__media picture,
-.hero__media > img {
-  display: block;
-}
-
-.hero__frame {
-  mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent);
-}
-
-.hero__media img {
-  display: block;
-  width: 100%;
-  height: auto;
-  /* Feather every edge so the studio backdrop melts into the hero background. One gradient per element
-     (vertical here, horizontal on the wrapper): mask-composite gets mis-prefixed for Safari by the CSS
-     build and hides the image. */
-  mask-image: linear-gradient(to bottom, transparent, #000 10%, #000 90%, transparent);
-}
-
-.hero__media figcaption {
-  text-align: right;
-  font-size: 0.75rem;
-  color: var(--on-dark-muted);
-  padding-right: 10%;
-}
-
-@media (max-width: 48rem) {
-  .hero__inner {
-    grid-template-columns: 1fr;
-    min-height: 0;
-    padding-block: 2rem 1rem;
-  }
-
-  .hero__media {
-    margin: 0;
-    order: -1;
-  }
-
-
-  .hero__media figcaption {
-    padding-right: 0;
-  }
-}
-
-/* --- "What would you like to sew?" --- */
-
-#choosing-help:focus-visible {
-  outline-offset: 6px;
-}
-
-.interests {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  margin: 2rem 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.interests li {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-  padding: 0 1.5rem 1.5rem;
-  font-size: clamp(1.15rem, 2vw, 1.5rem);
-  font-weight: 500;
-  line-height: 1.25;
-}
-
-.interests li:first-child {
-  padding-left: 0;
-}
-
-.interests li + li {
-  border-left: 1px solid var(--border);
-}
-
-.interests__num {
-  font-size: clamp(1.75rem, 3vw, 2.5rem);
-  font-weight: 400;
-  color: var(--muted);
-}
-
-.rule-row {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 0.5rem 2rem;
-  padding-top: 0.75rem;
-  border-top: 1px solid var(--border);
-}
-
-@media (max-width: 40rem) {
-  .interests {
-    grid-template-columns: 1fr;
-  }
-
-  .interests li,
-  .interests li:first-child {
-    flex-direction: row;
-    align-items: baseline;
-    padding: 0.75rem 0;
-  }
-
-  .interests li + li {
-    border-left: 0;
-    border-top: 1px solid var(--border);
-  }
-}
-
 /* --- Full-width bands --- */
 
 .band {
@@ -771,133 +814,6 @@ svg {
   }
 }
 
-.video {
-  margin: 0;
-}
-
-/* shortcut: the generated clip carries a watermark in its bottom-right corner; scaling
-   from the top-left pushes it out of the clipped frame. Re-encode with a crop when ffmpeg is available. */
-.video__frame {
-  position: relative;
-  overflow: hidden;
-  aspect-ratio: 16 / 9;
-  background: #000;
-}
-
-/* Pre-hydration the video has native controls and can take focus, but Chromium skips :focus-visible on it,
-   and the watermark crop would clip its own outline; ring the frame instead. */
-.video__frame:has(video:focus) {
-  outline: 3px solid var(--focus, var(--red));
-  outline-offset: 3px;
-}
-
-.video__frame video {
-  display: block;
-  width: 100%;
-  height: auto;
-  transform: scale(1.14);
-  transform-origin: 0 0;
-}
-
-.video__toggle {
-  position: absolute;
-  left: 1rem;
-  bottom: 1rem;
-  gap: 0.5rem;
-  padding: 0.5rem 1rem;
-  border: 0;
-  border-radius: 999px;
-  background: rgb(0 0 0 / 0.7);
-  color: #fff;
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.video__toggle:hover {
-  background: rgb(0 0 0 / 0.85);
-}
-
-.video__status {
-  position: absolute;
-  inset: auto 0 0;
-  margin: 0;
-  padding: 0.75rem 1rem;
-  background: rgb(0 0 0 / 0.75);
-  color: #fff;
-}
-
-.video figcaption {
-  margin-top: 0.5rem;
-  font-size: 0.85rem;
-  color: var(--on-dark-muted);
-}
-
-.pending-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  margin: 1.5rem 0;
-  padding: 0;
-  list-style: none;
-}
-
-.pending-grid li {
-  display: flex;
-  flex-direction: column;
-  padding: 0 1.5rem;
-  font-size: 1.15rem;
-}
-
-.pending-grid li:first-child {
-  padding-left: 0;
-}
-
-.pending-grid li + li {
-  border-left: 1px solid var(--border);
-}
-
-.pending-grid span {
-  color: var(--muted);
-}
-
-@media (max-width: 40rem) {
-  .pending-grid {
-    grid-template-columns: 1fr;
-    gap: 1rem;
-  }
-
-  .pending-grid li,
-  .pending-grid li:first-child {
-    padding: 0;
-  }
-
-  .pending-grid li + li {
-    border-left: 0;
-  }
-}
-
-.locations-strip {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem 2rem;
-  padding-block: 2rem;
-}
-
-.locations-strip__link {
-  font-size: clamp(1.4rem, 3vw, 1.9rem);
-  font-weight: 600;
-  text-decoration: none;
-  padding-right: 2rem;
-  border-right: 1px solid var(--border);
-}
-
-@media (max-width: 40rem) {
-  .locations-strip__link {
-    border-right: 0;
-  }
-}
-
 /* --- Machine detail --- */
 
 .breadcrumb ol {
@@ -908,6 +824,11 @@ svg {
   padding: 1rem 0 0;
   list-style: none;
   font-size: 0.9rem;
+}
+
+.breadcrumb li {
+  display: flex;
+  align-items: center;
 }
 
 .breadcrumb li + li::before {
@@ -1238,4 +1159,901 @@ svg {
 
 .location-list {
   margin-bottom: 0;
+}
+
+/* =====================================================================
+ * F-12/F-13 components
+ * ===================================================================== */
+
+.eyebrow {
+  margin: 0 0 0.5rem;
+  color: var(--red-dark);
+  font-size: 0.8125rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+:lang(kn) .eyebrow {
+  letter-spacing: 0;
+  text-transform: none;
+  font-size: 0.95rem;
+}
+
+/* --- Home hero: intro beside the choices on wide screens, above them on phones --- */
+
+.home-hero {
+  background:
+    radial-gradient(60rem 30rem at 85% -10%, rgb(200 22 29 / 0.07), transparent 60%),
+    radial-gradient(36rem 20rem at 0% 70%, rgb(201 154 59 / 0.09), transparent 70%);
+  padding-block: clamp(1.5rem, 4vw, 4rem) clamp(1.5rem, 3vw, 2.5rem);
+}
+
+.home-hero__inner {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  gap: clamp(2rem, 5vw, 4.5rem);
+  align-items: start;
+}
+
+@media (min-width: 56.01rem) {
+  .home-hero__intro {
+    padding-top: clamp(2rem, 4vw, 3.5rem);
+  }
+}
+
+.place {
+  gap: 0.4rem;
+  display: inline-flex;
+  align-items: flex-start;
+  margin: 0 0 1rem;
+  color: var(--red-dark);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.place .icon {
+  margin-top: 0.05em;
+}
+
+.place__note {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.home-hero h1 {
+  font-size: clamp(2.25rem, 5vw, 4rem);
+  margin-bottom: 1rem;
+}
+
+.home-hero__lede {
+  max-width: 32rem;
+  color: var(--muted);
+  font-size: clamp(1.0625rem, 1.6vw, 1.1875rem);
+  margin: 0;
+}
+
+.choices__q {
+  font-size: clamp(1.375rem, 2.6vw, 1.75rem);
+  margin-bottom: 1rem;
+}
+
+.machine-choices,
+.task-rows {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.task-rows {
+  margin-top: 1rem;
+}
+
+.machine-card {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  height: 100%;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--card);
+  box-shadow: var(--shadow);
+  text-decoration: none;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s;
+}
+
+.machine-card:hover {
+  border-color: var(--border-strong);
+  box-shadow: 0 2px 4px rgb(28 23 20 / 0.06), 0 18px 40px -16px rgb(28 23 20 / 0.35);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .machine-card:hover {
+    transform: translateY(-3px);
+  }
+}
+
+.machine-card__media {
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 3;
+  background: #18171a;
+  overflow: hidden;
+}
+
+.machine-card__media > svg,
+.machine-card__media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.machine-card--sew .machine-card__media img {
+  object-fit: contain;
+  transform: scale(1.12);
+}
+
+/* Top-left, clear of the maker's logo printed low on the studio photo. */
+.media-tag {
+  position: absolute;
+  left: 0.6rem;
+  top: 0.6rem;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  background: rgb(20 16 14 / 0.72);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.machine-card__body {
+  position: relative;
+  display: grid;
+  gap: 0.2rem;
+  padding: 1rem 3.75rem 1.15rem 1.15rem;
+}
+
+.machine-card__title {
+  font-family: var(--font-head);
+  font-size: clamp(1.1875rem, 2vw, 1.375rem);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+.machine-card__sub {
+  color: var(--muted);
+  font-size: 0.975rem;
+  line-height: 1.4;
+}
+
+.machine-card__arrow,
+.task-row__arrow {
+  color: var(--red);
+}
+
+.machine-card__arrow {
+  position: absolute;
+  right: 1rem;
+  top: 50%;
+  translate: 0 -50%;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0.55rem;
+  border-radius: 50%;
+  background: var(--red-tint);
+}
+
+.machine-card:hover .machine-card__arrow {
+  background: var(--red);
+  color: #fff;
+}
+
+.task-row {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  height: 100%;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--card);
+  text-decoration: none;
+  transition: border-color 0.2s, background-color 0.2s;
+}
+
+.task-row:hover {
+  border-color: var(--border-strong);
+  background: #fffdfa;
+}
+
+.task-row__icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  background: var(--red-tint);
+  color: var(--red-dark);
+}
+
+.task-row__text {
+  display: grid;
+  flex: 1;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.task-row__title {
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.task-row__sub {
+  color: var(--muted);
+  font-size: 0.9375rem;
+  line-height: 1.35;
+}
+
+@media (max-width: 64rem) {
+  .home-hero__inner {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Phones: machine cards become rows with the picture taking about a third (handoff layout). */
+@media (max-width: 40rem) {
+  .home-hero h1 {
+    font-size: 2rem;
+    margin-bottom: 0.6rem;
+  }
+
+  .home-hero__lede {
+    font-size: 1rem;
+  }
+
+  .home-hero__inner {
+    gap: 1.5rem;
+  }
+
+  .machine-choices,
+  .task-rows {
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+  }
+
+  .task-rows {
+    margin-top: 0.75rem;
+  }
+
+  .machine-card {
+    flex-direction: row;
+    min-height: 8.25rem;
+  }
+
+  .machine-card__media {
+    flex: 0 0 36%;
+    aspect-ratio: auto;
+  }
+
+  .machine-card__body {
+    align-content: center;
+    flex: 1;
+    padding: 0.9rem 3.5rem 0.9rem 1rem;
+  }
+
+  .machine-card__arrow {
+    right: 0.75rem;
+    width: 2.25rem;
+    height: 2.25rem;
+  }
+
+  .media-tag {
+    left: 0.4rem;
+    top: 0.4rem;
+    font-size: 0.6875rem;
+  }
+}
+
+/* Wide variant: one machine as a row (used on /machines). */
+.machine-card--wide {
+  flex-direction: row;
+  max-width: 52rem;
+}
+
+.machine-card--wide .machine-card__media {
+  flex: 0 0 38%;
+  aspect-ratio: auto;
+  min-height: 11rem;
+}
+
+.machine-card--wide .machine-card__body {
+  align-content: center;
+  flex: 1;
+  gap: 0.35rem;
+}
+
+.machine-card--wide .eyebrow {
+  margin: 0;
+}
+
+/* UI-11: keep the card apart from the guidance box that follows it. */
+.machine-card--wide {
+  margin-bottom: 1.5rem;
+}
+
+/* UI-12: on phones the image sits above the text instead of squeezing it. */
+@media (max-width: 40rem) {
+  .machine-card--wide {
+    flex-direction: column;
+  }
+
+  .machine-card--wide .machine-card__media {
+    flex: none;
+    aspect-ratio: 16 / 9;
+    min-height: 0;
+  }
+}
+
+/* --- Not sure which machine? --- */
+
+.unsure__head {
+  max-width: 40rem;
+}
+
+.compare {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+.compare__item {
+  padding: 1.4rem 1.4rem 1.1rem;
+  border: 1px solid var(--border);
+  border-top: 4px solid var(--red);
+  border-radius: var(--radius-sm);
+  background: var(--card);
+}
+
+.compare__item + .compare__item {
+  border-top-color: var(--fg);
+}
+
+.compare__item p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.unsure__ask {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  margin-top: 1.25rem;
+  padding: 1rem 1.25rem;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+
+.unsure__ask p {
+  margin: 0;
+  font-weight: 600;
+}
+
+@media (max-width: 40rem) {
+  .compare {
+    grid-template-columns: 1fr;
+  }
+
+  .unsure__ask .btn {
+    width: 100%;
+  }
+}
+
+/* --- How asking works (ink band) --- */
+
+.how {
+  position: relative;
+  background: var(--dark);
+  color: var(--on-dark);
+  --focus: var(--on-dark);
+  padding-block: clamp(2.75rem, 7vw, 5rem);
+}
+
+.how h2 {
+  margin-bottom: 2rem;
+}
+
+.how__steps {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Gold running stitch joining the three steps. */
+.how__steps::before {
+  content: "";
+  position: absolute;
+  top: 1.5rem;
+  left: 1.5rem;
+  right: 1.5rem;
+  height: 2px;
+  background: repeating-linear-gradient(90deg, var(--gold) 0 10px, transparent 10px 17px);
+  opacity: 0.8;
+}
+
+.how__steps li {
+  position: relative;
+}
+
+.how__num {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  margin-bottom: 1rem;
+  border: 2px solid var(--gold);
+  border-radius: 50%;
+  background: var(--dark);
+  color: #f3d58a;
+  font-family: var(--font-head);
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
+.how h3 {
+  font-size: 1.2rem;
+  margin-bottom: 0.35rem;
+}
+
+.how__steps p {
+  margin: 0;
+  color: var(--on-dark-muted);
+}
+
+.how__note {
+  margin: 2.25rem 0 0;
+  padding-top: 1.25rem;
+  border-top: 1px solid rgb(255 255 255 / 0.12);
+  color: var(--on-dark);
+  font-weight: 600;
+}
+
+@media (max-width: 48rem) {
+  .how__steps {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+
+  .how__steps::before {
+    top: 1.5rem;
+    bottom: 1.5rem;
+    left: 1.5rem;
+    right: auto;
+    width: 2px;
+    height: auto;
+    background: repeating-linear-gradient(180deg, var(--gold) 0 10px, transparent 10px 17px);
+  }
+
+  .how__steps li {
+    padding-left: 4.25rem;
+    min-height: 3rem;
+  }
+
+  .how__num {
+    position: absolute;
+    left: 0;
+    top: 0;
+    margin: 0;
+  }
+}
+
+/* --- Product page (embroidery machine) --- */
+
+.product-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: clamp(1.5rem, 4vw, 3.5rem);
+  align-items: start;
+  padding-block: 0.5rem clamp(2rem, 5vw, 3.5rem);
+}
+
+.product-hero__media {
+  margin: 0;
+}
+
+.art-frame {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  border-radius: 22px;
+  background: #1d1416;
+  box-shadow: var(--shadow);
+}
+
+.art-frame svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.product-hero__media figcaption {
+  margin-top: 0.75rem;
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+
+.product-hero__media figcaption strong {
+  color: var(--fg);
+}
+
+.product-hero__info h1 {
+  margin-bottom: 0.75rem;
+}
+
+.id-chip {
+  display: inline-block;
+  margin: 0 0 1rem;
+  padding: 0.25rem 0.8rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: var(--card);
+  font-weight: 700;
+  font-size: 0.9375rem;
+}
+
+.product-hero__lede {
+  color: var(--muted);
+  font-size: 1.125rem;
+}
+
+.cta-stack {
+  display: grid;
+  gap: 0.6rem;
+  max-width: 30rem;
+  margin-top: 1.5rem;
+}
+
+.cta-note {
+  margin: 0 0 0.5rem;
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+
+.aside-note {
+  max-width: 30rem;
+  margin: 1.5rem 0 0;
+  padding-top: 1rem;
+  border-top: 1px dashed var(--border-strong);
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+
+@media (max-width: 56rem) {
+  .product-hero {
+    grid-template-columns: 1fr;
+  }
+
+  .product-hero__info {
+    order: -1;
+  }
+
+  .cta-stack {
+    max-width: none;
+  }
+}
+
+.steps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+  margin: 1.25rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.steps li {
+  display: flex;
+  gap: 0.85rem;
+  align-items: flex-start;
+  padding: 1.1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--card);
+}
+
+.steps p {
+  margin: 0;
+}
+
+.steps__num {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--red);
+  color: #fff;
+  font-weight: 800;
+}
+
+.callout {
+  margin: 1rem 0 0;
+  padding: 0.9rem 1.1rem;
+  border-left: 4px solid var(--red);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  background: var(--red-tint);
+}
+
+@media (max-width: 48rem) {
+  .steps {
+    grid-template-columns: 1fr;
+  }
+}
+
+.demo-section {
+  background: var(--surface);
+}
+
+.demo-section h2:focus,
+.checklist-section h2:focus {
+  outline: none;
+}
+
+.option-cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin: 1.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.option-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 1.4rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--card);
+}
+
+.option-card p {
+  color: var(--muted);
+}
+
+.option-card .btn {
+  margin-top: auto;
+}
+
+.option-card__icon {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  margin-bottom: 1rem;
+  border-radius: 14px;
+  background: var(--red-tint);
+  color: var(--red-dark);
+}
+
+.option-card--off {
+  border-style: dashed;
+  border-color: var(--border-strong);
+  background: transparent;
+}
+
+.option-card--off .option-card__icon {
+  background: var(--surface);
+  color: var(--muted);
+}
+
+.option-card__alt {
+  margin: auto 0 0;
+  font-weight: 700;
+  color: var(--fg) !important;
+}
+
+.wait-note {
+  margin: 1.25rem 0 0;
+  font-weight: 600;
+}
+
+.design-note {
+  margin-top: 1.5rem;
+  padding: 1.1rem 1.25rem;
+  border-radius: var(--radius-sm);
+  background: var(--card);
+  border: 1px solid var(--border);
+}
+
+.design-note h3 {
+  margin-bottom: 0.25rem;
+}
+
+.design-note p {
+  margin: 0;
+  color: var(--muted);
+}
+
+@media (max-width: 40rem) {
+  .option-cards {
+    grid-template-columns: 1fr;
+  }
+
+  .option-card .btn {
+    width: 100%;
+  }
+}
+
+.checklist-section__head {
+  display: flex;
+  gap: 1rem;
+  align-items: flex-start;
+  max-width: 44rem;
+}
+
+.checklist-section__icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 14px;
+  background: var(--fg);
+  color: #fff;
+}
+
+.checklist {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem 2rem;
+  margin: 1.5rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.checklist li {
+  display: flex;
+  gap: 0.85rem;
+  padding: 1rem 0;
+  border-bottom: 1px dashed var(--border-strong);
+}
+
+.checklist li > .icon {
+  flex: none;
+  width: 1.75rem;
+  height: 1.75rem;
+  padding: 0.3rem;
+  border-radius: 50%;
+  background: var(--red-tint);
+  color: var(--red-dark);
+}
+
+.checklist h3 {
+  font-size: 1.0625rem;
+  margin-bottom: 0.15rem;
+}
+
+.checklist p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.975rem;
+}
+
+.link-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+}
+
+@media (max-width: 48rem) {
+  .checklist {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}
+
+/* --- Get embroidery done --- */
+
+.work__head {
+  max-width: 42rem;
+}
+
+.work__icon {
+  display: grid;
+  place-items: center;
+  width: 3.25rem;
+  height: 3.25rem;
+  margin-bottom: 1rem;
+  border-radius: 50%;
+  background: var(--red-tint);
+  color: var(--red-dark);
+}
+
+.empty-panel {
+  margin: 1.75rem 0;
+  padding: 1.5rem;
+  border: 2px dashed var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--card);
+}
+
+.empty-panel__title {
+  margin-bottom: 0.35rem;
+  font-family: var(--font-head);
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
+.empty-panel p:last-child {
+  margin: 0;
+  color: var(--muted);
+}
+
+.split-cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+.split-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 1.4rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--card);
+}
+
+.split-card h2 {
+  font-size: 1.3rem;
+}
+
+.split-card p {
+  color: var(--muted);
+}
+
+.split-card > :last-child {
+  margin-top: auto;
+  padding-top: 0.5rem;
+}
+
+@media (max-width: 40rem) {
+  .split-cards {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* --- Pages not yet translated --- */
+
+.untranslated {
+  margin: 0;
+  padding: 0.6rem 1rem;
+  background: #fff6db;
+  border-bottom: 1px solid #ecd9a0;
+  text-align: center;
+  font-size: 0.9375rem;
+}
+
+.untranslated + [lang="en"] > :first-child {
+  margin-top: 0.5rem;
 }

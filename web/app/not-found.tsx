@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { EnglishOnly } from "@/components/EnglishOnly";
 
 /**
  * A real 404.
@@ -20,13 +21,15 @@ export const metadata: Metadata = {
 
 export default function NotFound() {
   return (
-    <article className="container section">
-      <h1>Page not found</h1>
-      <p>
-        That page does not exist. It may have been moved, or the address may be
-        mistyped.
-      </p>
-      <Link href="/" className="link-arrow">Back to the home page</Link>
-    </article>
+    <EnglishOnly>
+      <article className="container section">
+        <h1>Page not found</h1>
+        <p>
+          That page does not exist. It may have been moved, or the address may be
+          mistyped.
+        </p>
+        <Link href="/" className="link-arrow">Back to the home page</Link>
+      </article>
+    </EnglishOnly>
   );
 }

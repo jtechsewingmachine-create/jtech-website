@@ -1,18 +1,19 @@
 import { test, expect } from "@playwright/test";
 
+// F-12: the header carries the three visitor tasks; "Find a shop" and the language switch sit beside it.
 const NAV = [
   ["Machines", "/machines"],
-  ["Choosing Help", "/#choosing-help"],
-  ["Support", "/support"],
-  ["Locations", "/locations"],
+  ["Get embroidery done", "/embroidery-work"],
+  ["Machine help", "/support"],
 ];
 
-test("main nav is four real links", async ({ page }) => {
+test("main nav is three real links; Find a shop sits in the header", async ({ page }) => {
   await page.goto("/");
   const nav = page.getByRole("navigation", { name: "Main" });
   for (const [label, href] of NAV) {
     await expect(nav.getByRole("link", { name: label })).toHaveAttribute("href", href);
   }
+  await expect(page.locator("header").getByRole("link", { name: "Find a shop" })).toHaveAttribute("href", "/locations");
 });
 
 test("footer has trade enquiry and prototype notice", async ({ page }) => {

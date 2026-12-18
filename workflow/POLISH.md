@@ -12,3 +12,5 @@
 - F-08 CR-4: no `/favicon.ico` (app/icon.svg + apple-icon cover modern browsers); add one if old-browser 404s show in logs.
 - F-08 UI: apple-icon.png dot renders black, not logo red; regenerate with `brand/shoot.mjs` when the logo is final.
 - F-08 QA: not covered by automation: real screen readers, real iOS Safari, forced-colors in WebKit, 768px screenshots.
+- F-12 (pre-existing): `/machines/<unknown>` logs "No route registered" from `generateMetadata` → `seoFor` before `notFound()` runs; status is still 404. Return 404 metadata without throwing.
+- F-12: every page is dynamic now (the `lang` cookie is read in the root layout). Fine at current traffic; when Kannada moves to `/kn/` paths (D-045), pages can be static again.

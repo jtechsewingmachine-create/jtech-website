@@ -1,10 +1,10 @@
 import { test, expect } from "@playwright/test";
 
-test("happy flow: logo, 4 nav links, footer groups, notice", async ({ page }) => {
+test("happy flow: logo, 3 nav links, footer groups, notice", async ({ page }) => {
   await page.goto("/");
   const header = page.locator("header");
   await expect(header.getByRole("link", { name: /Jtech Sewing Machines home/ })).toHaveAttribute("href", "/");
-  await expect(page.getByRole("navigation", { name: "Main" }).getByRole("link")).toHaveCount(4);
+  await expect(page.getByRole("navigation", { name: "Main" }).getByRole("link")).toHaveCount(3);
   const footer = page.locator("footer");
   for (const h of ["Explore", "Help", "Business"]) await expect(footer.getByRole("heading", { name: h })).toBeVisible();
   await expect(footer).toContainText("Private prototype");

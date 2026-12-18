@@ -55,9 +55,9 @@ export const routes: Route[] = [
     intent: "navigational",
     pageType: "pillar",
     clusterParent: null,
-    title: "Jtech Sewing Machines | Find Your Next Sewing Machine",
+    title: "Jtech Sewing Machines | Sewing and Embroidery Machines",
     description:
-      "Explore Jtech sewing machines, understand what's included and what to consider before choosing, then ask about a machine. Private prototype with sample content.",
+      "Jtech sewing machines for home and tailoring, and a 12-needle embroidery machine for blouse work. Ask for a written price or a demo, with no sign-in or payment.",
     priority: 1,
   },
   {
@@ -70,6 +70,18 @@ export const routes: Route[] = [
     title: "Jtech Sewing Machine Models | Compare What's Included",
     description:
       "Browse Jtech sewing machine models and check each one's type, package contents, price status and support details, including what is still awaiting confirmation.",
+    priority: 0.9,
+  },
+  {
+    path: "/machines/embroidery",
+    breadcrumb: "Embroidery machine",
+    targetQuery: "jtech embroidery machine",
+    intent: "commercial",
+    pageType: "child",
+    clusterParent: "/machines",
+    title: "Jtech Embroidery Machine | 12-Needle, Price With Delivery",
+    description:
+      "The Jtech 12-needle embroidery machine for blouse necklines and saree borders. Ask for a written price with delivery to your town, or ask for a live video demo.",
     priority: 0.9,
   },
   {
@@ -132,6 +144,19 @@ export const routes: Route[] = [
     indexable: false,
   },
 
+  {
+    // No embroiderers are listed yet, so the page has nothing of its own to rank for (D-047 era): noindex
+    // until the opt-in directory exists (F-17).
+    path: "/embroidery-work",
+    targetQuery: null,
+    intent: "local",
+    pageType: "utility",
+    clusterParent: null,
+    title: "Get Embroidery Done Near You | Jtech Sewing Machines",
+    description:
+      "Find a local embroiderer for a blouse or saree. Jtech is starting a list of embroiderers who choose to be listed. None are listed yet; no orders promised.",
+    indexable: false,
+  },
   {
     path: "/support",
     breadcrumb: "Support",
