@@ -18,13 +18,16 @@ test.describe("validation rules (unit)", () => {
   });
 });
 
-test("detail page CTA opens the form with the machine preselected", async ({ page }) => {
-  await page.goto("/machines/demo-model-2");
+// F-17: the detail CTA opens the v2 help request with the machine kept; an old ?model= link keeps the legacy form.
+test("detail page CTA opens a request that keeps the machine; old ?model= links still preselect it", async ({ page }) => {
+  await page.goto("/machines/stylish-stitcher");
   await page.getByRole("link", { name: "Ask about this machine" }).click();
-  await expect(page).toHaveURL(/\/enquiry\?model=demo-model-2$/);
-  await expect(page.getByLabel("Machine (optional)")).toHaveValue("demo-model-2");
+  await expect(page).toHaveURL(/\/enquiry\?intent=help&topic=household&product=stylish-stitcher$/);
+  await expect(page.locator(".req-context")).toContainText("Stylish Stitcher (white)");
+  await page.goto("/enquiry?model=stylish-stitcher");
+  await expect(page.getByLabel("Machine (optional)")).toHaveValue("stylish-stitcher");
   await expect(page.getByLabel(/What would you like help with/)).toHaveValue("product");
-  await expect(page.locator(".enquiry__summary")).toContainText("Demo model 2");
+  await expect(page.locator(".enquiry__summary")).toContainText("Stylish Stitcher");
 });
 
 test("trade link preselects trade intent; junk query values are ignored", async ({ page }) => {

@@ -52,15 +52,15 @@ test.describe("unit: validation edge cases", () => {
 
 test.describe("form behaviour", () => {
   test("happy flow end to end", async ({ page }) => {
-    await page.goto("/machines/demo-model-2");
-    await page.getByRole("link", { name: "Ask about this machine" }).click();
+    // F-17: machine pages ask with the v2 help request; the legacy form keeps working for old ?model= links.
+    await page.goto("/enquiry?model=stylish-stitcher");
     await page.getByLabel(NAME).fill("Asha Rao");
     await page.getByLabel(PHONE).fill("98765 43210");
     await submitBtn(page).click();
     await expect(submitBtn(page)).toHaveText("Sending…");
     await expect(page).toHaveURL(/\/enquiry\/confirmation$/);
     await expect(page.locator("dl")).toContainText("Machine enquiry");
-    await expect(page.locator("dl")).toContainText("Demo model 2");
+    await expect(page.locator("dl")).toContainText("Stylish Stitcher");
     await expect(page.locator("body")).not.toContainText("Asha");
     await expect(page.locator("body")).not.toContainText("98765");
   });
@@ -136,7 +136,7 @@ test.describe("form behaviour", () => {
   });
 
   test("offline: failure state keeps values, Retry works once online, focus on alert", async ({ page, context }) => {
-    await page.goto("/enquiry?model=demo-model-2");
+    await page.goto("/enquiry?model=stylish-stitcher");
     await fillOk(page, "Asha Rao", "98765 43210");
     await page.getByLabel(/Your question/).fill("hello 😀");
     await context.setOffline(true);
@@ -145,7 +145,7 @@ test.describe("form behaviour", () => {
     await expect(summary(page)).toBeFocused();
     await expect(page.getByLabel(NAME)).toHaveValue("Asha Rao");
     await expect(page.getByLabel(/Your question/)).toHaveValue("hello 😀");
-    await expect(page.getByLabel("Machine (optional)")).toHaveValue("demo-model-2");
+    await expect(page.getByLabel("Machine (optional)")).toHaveValue("stylish-stitcher");
     await page.getByRole("button", { name: "Retry" }).click();
     await expect(page.getByText("The enquiry could not be sent")).toBeVisible(); // still offline
     await context.setOffline(false);
@@ -206,11 +206,11 @@ test.describe("form behaviour", () => {
   });
 
   test("QA-R2-1 second enquiry in the same tab shows its own context, not the first one", async ({ page }) => {
-    await page.goto("/enquiry?model=demo-model-2");
+    await page.goto("/enquiry?model=stylish-stitcher");
     await fillOk(page);
     await page.getByLabel(INTENT).selectOption("product");
     await submitBtn(page).click();
-    await expect(page.locator("dl")).toContainText("Demo model 2");
+    await expect(page.locator("dl")).toContainText("Stylish Stitcher");
     await page.getByRole("link", { name: "Continue browsing" }).click(); // client-side navigation
     await expect(page).toHaveURL(/\/machines$/);
     await page.locator('a[href="/enquiry?intent=trade"]').first().click();
@@ -219,7 +219,7 @@ test.describe("form behaviour", () => {
     await page.getByLabel(INTENT).selectOption("trade");
     await submitBtn(page).click();
     await expect(page.locator("dl")).toContainText("Trade enquiry");
-    await expect(page.locator("dl")).not.toContainText("Demo model 2");
+    await expect(page.locator("dl")).not.toContainText("Stylish Stitcher");
   });
 
   test("refresh mid-form loses typed values but the page still works", async ({ page }) => {
@@ -235,12 +235,12 @@ test.describe("form behaviour", () => {
   test("two tabs: each tab keeps its own context", async ({ context }) => {
     const a = await context.newPage();
     const b = await context.newPage();
-    await a.goto("/enquiry?model=demo-model-2");
+    await a.goto("/enquiry?model=stylish-stitcher");
     await b.goto("/enquiry?intent=trade");
     await fillOk(a);
     await a.getByLabel(INTENT).selectOption("product");
     await submitBtn(a).click();
-    await expect(a.locator("dl")).toContainText("Demo model 2");
+    await expect(a.locator("dl")).toContainText("Stylish Stitcher");
     await expect(b.getByLabel(INTENT)).toHaveValue("trade");
     await fillOk(b);
     await b.getByLabel(INTENT).selectOption("trade");
@@ -267,10 +267,11 @@ test.describe("form behaviour", () => {
 test.describe("tampered input", () => {
   const cases: [string, string, string][] = [
     ["/enquiry?model=DEMO-MODEL-2", "", ""],
-    ["/enquiry?model=demo-model-2&model=stylish-stitcher", "demo-model-2", "product"],
+    ["/enquiry?model=stylish-stitcher&model=demo-model-2", "stylish-stitcher", "product"],
+    ["/enquiry?model=demo-model-2", "", ""], // F-17: retired sample listing: no longer a machine choice
     ["/enquiry?model[]=x", "", ""],
     ["/enquiry?model=__proto__&intent=constructor", "", ""],
-    ["/enquiry?intent=support&model=demo-model-3", "demo-model-3", "support"],
+    ["/enquiry?intent=support&model=stylish-stitcher", "stylish-stitcher", "support"],
     ["/enquiry?intent=trade&model=%00", "", "trade"],
     ["/enquiry?intent=TRADE", "", ""],
     [`/enquiry?model=${"a".repeat(5000)}`, "", ""],
@@ -315,23 +316,17 @@ test.describe("tampered input", () => {
 });
 
 test.describe("detail pages", () => {
-  for (const slug of ["stylish-stitcher", "demo-model-2", "demo-model-3"])
-    test(`${slug}: one h1, breadcrumb JSON-LD valid, CTA to enquiry`, async ({ page }) => {
-      expect((await page.goto(`/machines/${slug}`))?.status()).toBe(200);
-      await expect(page.locator("h1")).toHaveCount(1);
-      const ld = await page.locator('script[type="application/ld+json"]').allTextContents();
-      const crumbs = ld.map((t) => JSON.parse(t)).find((j) => j["@type"] === "BreadcrumbList");
-      expect(crumbs.itemListElement).toHaveLength(3);
-      const cta = page.getByRole("link", { name: /Ask about/ }).first();
-      await expect(cta).toHaveAttribute("href", new RegExp(`/enquiry\\?model=${slug}$`));
-      const hs = await page.locator("main h1, main h2, main h3").evaluateAll((els) => els.map((e) => +e.tagName[1]));
-      hs.reduce((prev, h) => { expect(h - prev).toBeLessThanOrEqual(1); return h; }, 1);
-    });
-
-  test("demo-model-3 is flagged unavailable and CTA says availability", async ({ page }) => {
-    await page.goto("/machines/demo-model-3");
-    await expect(page.getByText("Currently unavailable").first()).toBeVisible();
-    await expect(page.getByRole("link", { name: "Ask about availability" }).first()).toBeVisible();
+  // F-17: the sample listings are retired (301, see F-04-detail); the Stylish Stitcher asks with a v2 help request.
+  test("stylish-stitcher: one h1, breadcrumb JSON-LD valid, CTA to a request that keeps the machine", async ({ page }) => {
+    expect((await page.goto("/machines/stylish-stitcher"))?.status()).toBe(200);
+    await expect(page.locator("h1")).toHaveCount(1);
+    const ld = await page.locator('script[type="application/ld+json"]').allTextContents();
+    const crumbs = ld.map((t) => JSON.parse(t)).find((j) => j["@type"] === "BreadcrumbList");
+    expect(crumbs.itemListElement).toHaveLength(3);
+    const cta = page.getByRole("link", { name: /Ask about/ }).first();
+    await expect(cta).toHaveAttribute("href", /\/enquiry\?intent=help&topic=household&product=stylish-stitcher$/);
+    const hs = await page.locator("main h1, main h2, main h3").evaluateAll((els) => els.map((e) => +e.tagName[1]));
+    hs.reduce((prev, h) => { expect(h - prev).toBeLessThanOrEqual(1); return h; }, 1);
   });
 
   for (const bad of ["/machines/nope", "/machines/stylish-stitcher/", "/machines/__proto__", "/machines/demo-model-2%00", "/machines/a%20b"])
@@ -348,9 +343,9 @@ test.describe("detail pages", () => {
       expect(r.headers()["location"]).toMatch(/\/machines\/stylish-stitcher$/);
       expect((await request.get("/machines/stylish-stitcher")).status()).toBe(200);
     }
-    const q = await request.get("/Machines/DEMO-MODEL-2?x=A", { maxRedirects: 0 });
+    const q = await request.get("/Machines/TRADITIONAL?x=A", { maxRedirects: 0 });
     expect(q.status()).toBe(301);
-    expect(q.headers()["location"]).toMatch(/\/machines\/demo-model-2\?x=A$/);
+    expect(q.headers()["location"]).toMatch(/\/machines\/traditional\?x=A$/);
     expect((await request.get("/machines/NOPE", { maxRedirects: 0 })).status()).toBe(301);
   });
 

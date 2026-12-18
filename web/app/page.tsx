@@ -58,7 +58,7 @@ export default async function Home({ searchParams }: Props) {
                 </Link>
               </li>
               <li>
-                <Link href="/machines" className="machine-card machine-card--sew">
+                <Link href="/machines/home-sewing" className="machine-card machine-card--sew">
                   <span className="machine-card__media">
                     <Img
                       src="/images/stylish-stitcher-studio.jpg"

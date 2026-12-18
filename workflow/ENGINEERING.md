@@ -92,6 +92,24 @@ Business rules and validation live in Go (D-002, D-006, D-030, D-034). Next.js h
 - Status: F-11 done 2026-12-18 (migration not applied to Supabase; awaiting owner go-ahead). F-12…F-18 to follow.
 
 
+**CH-005 — Help routes on request v2; traditional and home-sewing pages; demo listings retired with 301 (2026-12-18, F-17)**
+- Trigger: F-17 (handoff UX "Home machines", "Garment work", "Owner help"; acceptance Q07, Q08, Q10, Q12–Q15, U06).
+- Change:
+  - Routes: new `/machines/home-sewing` and `/machines/traditional` (registry rows; indexable like the other machine pages). `/machines/demo-model-2|3` are removed from the registry and the catalogue and return 301 to `/machines/traditional` (`next.config.ts` `redirects`).
+  - Pages rewritten: `/support` (Machine help, both languages; its English-only layout removed) and `/embroidery-work` (GET search, still noindex).
+  - Request client: `intent=help` with `topic`, optional `productId`/`variant` and `note` (the API has accepted these since F-11).
+  - Behaviour: shop-card help actions open v2 help requests instead of the legacy support form.
+  - No API, schema or dependency change.
+- Affected layers: Next pages and route registry, sitemap (generated from the registry), request form and its storage key, shop list links, Playwright tests. The legacy tests that named the sample listings or the old support copy were updated.
+- Alternatives:
+  - No change: F-17 is not met, and the sample prices stay public.
+  - Keep demo-model-2/3 as traditional pages: they carry mock prices and invented "options".
+  - Redirect them with 410: the traditional page is their real successor.
+  - Move the legacy support/trade links into v2 now: a guessed task would change what an old link meant (U06).
+- Verification: `tests/qa/F-17-help-household.spec.ts` (all eight acceptance IDs, 320 px both languages), full suite, `npm run verify`, `go test`.
+- Rollback: revert the commit. The 301s go with it, and the old sample pages come back from the catalogue.
+- Status: done 2026-12-18 (reviews: code PASS, UI 8 fixed, QA 1 fixed + 1 to POLISH).
+
 **CH-004 — Named-shop recipient: proxy directory check + API acceptance behind NAMED_SHOPS; additive migration (2026-12-18, F-16)**
 - Trigger: F-16. The handoff's v2 contract has `recipient: named_shop` and `shopShare`; F-11 parsed them and always refused.
 - Change:

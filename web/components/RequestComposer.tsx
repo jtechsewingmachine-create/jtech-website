@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from "react"
 import { useRouter } from "next/navigation";
 import type { Locale } from "@/lib/i18n";
 import type { Messages } from "@/lib/messages";
+import { helpScope, NOTE_MAX, type HelpContext } from "@/lib/help";
 import {
   buildPayload,
   EMPTY_DRAFT,
@@ -21,7 +22,7 @@ import {
   type Field,
   type FieldErrors,
   type Receipt,
-  type SalesIntent,
+  type RequestIntent,
   type ShopChoice,
   type Stored,
 } from "@/lib/request";
@@ -31,13 +32,14 @@ type Step = Stored["step"];
 type Notice = "" | "throttled" | "conflict" | "other" | "failed" | "changed";
 
 const EMPTY = EMPTY_DRAFT;
-const FIELD_ORDER: Field[] = ["place", "phone", "reply", "shop", "share"];
+const FIELD_ORDER: Field[] = ["place", "phone", "reply", "note", "shop", "share"];
 const FIELD_ID: Record<Field, string> = {
   place: "req-place",
   phone: "req-phone",
   reply: "req-reply-call",
   shop: "req-shop",
   share: "req-share",
+  note: "req-note",
 };
 const fill = (s: string, v: Record<string, string>) => s.replace(/\{(\w+)\}/g, (m, k: string) => v[k] ?? m);
 
@@ -62,8 +64,10 @@ export function RequestComposer({
   where,
   initialPlace = "",
   shopChoice,
+  help,
+  h,
 }: {
-  intent: SalesIntent;
+  intent: RequestIntent;
   locale: Locale;
   t: T;
   machine: string;
@@ -73,7 +77,13 @@ export function RequestComposer({
   initialPlace?: string;
   /** A named shop the visitor chose (F-16, NAMED_SHOPS on); confirmed by the server for this page. */
   shopChoice?: ShopChoice;
+  /** Help requests (F-17): the task, and the machine and variant if known. The page validated them. */
+  help?: HelpContext;
+  /** Help request wording; required with `help`. */
+  h?: Messages["helpReq"];
 }) {
+  // A draft belongs to one page: the sales intent, or this task for this machine (F-17).
+  const scope = help ? helpScope(help) : intent;
   const router = useRouter();
   const [step, setStep] = useState<Step>("edit");
   const [draft, setDraft] = useState<Draft>({
@@ -120,10 +130,10 @@ export function RequestComposer({
   const persist = useCallback(
     (s: Omit<Stored, "intent">) => {
       if (!mounted.current) return;
-      saveStored({ intent, ...s });
+      saveStored({ intent: scope, ...s });
       markResume();
     },
-    [intent],
+    [scope],
   );
 
   const send = useCallback(
@@ -202,7 +212,7 @@ export function RequestComposer({
     setReady(true);
     fetch("/api/enquiries", { cache: "no-store" }).catch(() => {}); // wake a sleeping API (D-038)
     const resume = new URLSearchParams(window.location.search).get("resume") === "1";
-    const s = resume ? loadStored(intent) : null;
+    const s = resume ? loadStored(scope) : null;
     if (!s) {
       saveStored(null);
       // A shop confirmed after a scan in this tab fills "Shop that helped you"; the visitor can edit or clear it.
@@ -233,14 +243,14 @@ export function RequestComposer({
     } else if (s.step === "review" && s.attempt) {
       // Nothing was sent from "review" (an in-flight send is stored as "pending"), so rebuild the attempt in the
       // current language: the notice version sent must be the one this visitor is reading (CR-4).
-      const rebuilt = buildPayload(intent, locale, s.draft, intent === "price" ? shopChoice : undefined);
+      const rebuilt = buildPayload(intent, locale, s.draft, intent === "price" ? shopChoice : undefined, help);
       const fresh = s.attempt.payload.locale === rebuilt.locale ? s.attempt : { key: newAttemptKey(), payload: rebuilt };
       setAttempt(fresh);
       setStep("review");
-      saveStored({ intent, step: "review", draft: s.draft, attempt: fresh });
+      saveStored({ intent: scope, step: "review", draft: s.draft, attempt: fresh });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- restore once, on mount
-  }, [intent]);
+  }, [scope]);
 
   // One automatic re-check a few seconds after an unanswered send; after that the visitor decides.
   // CR-6: remembered per attempt key, and marked only when the timer fires (StrictMode re-runs effects).
@@ -272,14 +282,14 @@ export function RequestComposer({
   function onCheck(e: FormEvent) {
     e.preventDefault();
     if (!ready) return;
-    const found = validateDraft(draft, shop);
+    const found = validateDraft(draft, shop, help);
     setErrors(found);
     setNotice("");
     if (Object.keys(found).length) {
       focusHead();
       return;
     }
-    const a = { key: newAttemptKey(), payload: buildPayload(intent, locale, draft, shop) };
+    const a = { key: newAttemptKey(), payload: buildPayload(intent, locale, draft, shop, help) };
     setAttempt(a);
     setStep("review");
     persist({ step: "review", draft, attempt: a });
@@ -315,6 +325,7 @@ export function RequestComposer({
       reply: { required: t.errors.replyRequired, format: t.errors.replyRequired },
       shop: { required: t.errors.shopFormat, format: t.errors.shopFormat },
       share: { required: fill(t.errors.shareRequired, shopVars), format: fill(t.errors.shareRequired, shopVars) },
+      note: { required: h?.noteFormat ?? "", format: h?.noteFormat ?? "" },
     };
     return map[f][k];
   };
@@ -339,7 +350,7 @@ export function RequestComposer({
         <p className="req-next">
           {receipt.recipient === "named_shop" && shopChoice
             ? fill(t.receipt.nextShop, { ...shopVars, method })
-            : t.receipt.next[intent].replace("{method}", method)}
+            : (help && h ? h.next[help.topic] : t.receipt.next[intent as keyof T["receipt"]["next"]]).replace("{method}", () => method)}
         </p>
         <div className="req-actions">
           <button type="button" className="btn btn--primary" onClick={onHome}>
@@ -382,7 +393,7 @@ export function RequestComposer({
         <dl className="req-summary">
           <div>
             <dt>{t.review.request}</dt>
-            <dd>{t.review.tasks[intent]}</dd>
+            <dd>{help && h ? h.tasks[help.topic] : t.review.tasks[intent as keyof T["review"]["tasks"]]}</dd>
           </div>
           <div>
             <dt>{t.review.machine}</dt>
@@ -406,6 +417,12 @@ export function RequestComposer({
             <dt>{t.review.reply}</dt>
             <dd>{t.review.methods[p.reply as "call" | "wa"]}</dd>
           </div>
+          {"note" in p && p.note && h && (
+            <div>
+              <dt>{h.noteLabel}</dt>
+              <dd className="req-summary__note">{p.note}</dd>
+            </div>
+          )}
           {"introduction" in p && p.introduction && (
             <div>
               <dt>{t.review.shop}</dt>
@@ -570,6 +587,36 @@ export function RequestComposer({
         </div>
       </fieldset>
 
+      {help && h && (
+        <div className={`field${errors.note ? " field--error" : ""}`}>
+          <label htmlFor="req-note">{h.noteLabels[help.topic]}</label>
+          <p id="req-note-hint" className="field__hint">
+            {h.noteHints[help.topic]} {h.notePrivacy}
+          </p>
+          {errors.note && (
+            <p id="req-note-error" className="field__error">
+              {errorText("note")}
+            </p>
+          )}
+          <textarea
+            id="req-note"
+            name="note"
+            rows={3}
+            value={draft.note}
+            onChange={(e) => update({ note: e.target.value })}
+            aria-invalid={errors.note ? true : undefined}
+            aria-describedby={describe("note", "req-note-hint")}
+          />
+          {/* No maxLength: a longer paste is kept and flagged, never cut silently. */}
+          <p className={`field__count${[...draft.note.trim()].length > NOTE_MAX ? " field__count--over" : ""}`} aria-hidden="true">
+            {[...draft.note.trim()].length}/{NOTE_MAX}
+          </p>
+        </div>
+      )}
+
+      {/* Help always goes to Jtech with no shop choice (handoff, Owner help). The attribution field appears on a
+          help request only when a confirmed scan filled it, or when it already holds text the visitor can clear. */}
+      {(!help || fromScan || draft.shop !== "") && (
       <div className={`field${errors.shop ? " field--error" : ""}`}>
         <label htmlFor="req-shop">{t.shopLabel}</label>
         <p id="req-shop-hint" className="field__hint">
@@ -609,6 +656,7 @@ export function RequestComposer({
           )}
         </div>
       </div>
+      )}
 
       {/* F-16: "Who should reply?" is separate from "Shop that helped you" (handoff D06). Only with a named shop. */}
       {shop && (

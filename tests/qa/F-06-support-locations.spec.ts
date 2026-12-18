@@ -1,11 +1,13 @@
 import { test, expect } from "@playwright/test";
 
-test("support: five help routes, each to the enquiry form with an intent", async ({ page }) => {
+// F-17: Machine help: a machine picker with "I'm not sure", then tasks that each open a v2 help request.
+test("support: machine picker and five tasks, each to a help request", async ({ page }) => {
   await page.goto("/support");
   await expect(page.locator("h1")).toHaveCount(1);
-  const links = page.getByRole("link", { name: /Contact about this/ });
+  await expect(page.locator(".model-chip")).toHaveCount(4);
+  const links = page.locator(".help-tasks .link-arrow");
   await expect(links).toHaveCount(5);
-  for (const l of await links.all()) await expect(l).toHaveAttribute("href", /^\/enquiry\?intent=(product|support|trade)$/);
+  for (const l of await links.all()) await expect(l).toHaveAttribute("href", /^\/enquiry\?intent=help&topic=(lessons|repair|supply|design|other)$/);
 });
 
 test("support: unverified terms say awaiting confirmation; no invented warranty", async ({ page }) => {
@@ -34,8 +36,7 @@ test("locations page is noindex until verified shops exist", async ({ request })
   expect(html).toMatch(/<meta name="robots" content="noindex/);
 });
 
-test("support route preselects support intent in the form", async ({ page }) => {
-  await page.goto("/support");
-  await page.getByRole("link", { name: "Contact about this for General repairs" }).click();
+test("an old support link keeps its intent on the legacy form", async ({ page }) => {
+  await page.goto("/enquiry?intent=support");
   await expect(page.getByLabel(/What would you like help with/)).toHaveValue("support");
 });

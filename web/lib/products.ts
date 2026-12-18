@@ -5,6 +5,8 @@
  * - `null` means unknown and renders as "Awaiting confirmation". Never fill a gap with a guess.
  * - Only state what is visible on the sample unit or supplied by the owner.
  * - Sample prices are mock values for layout testing and are always labelled as such.
+ * - F-17: the two sample traditional listings (demo-model-2, demo-model-3) are retired; their successor is
+ *   /machines/traditional (301 in next.config.ts), which shows no sample price at all.
  */
 
 export type ImageSource = "photo" | "generated";
@@ -125,61 +127,6 @@ export const products: Product[] = [
       { label: "Warranty", value: null },
     ],
     availability: null,
-  },
-  {
-    slug: "demo-model-2",
-    name: "Demo model 2",
-    category: "Traditional with table",
-    isDemo: true,
-    summary:
-      "Sample listing for a traditional machine, shown with two sample package options to explain head-only and table packages.",
-    suitability: null,
-    limitations: null,
-    setup: null,
-    configurations: [
-      {
-        id: "head",
-        label: "Sample option: machine head only",
-        kind: "head-only",
-        includes: ["Machine head"],
-        samplePrice: 6500,
-      },
-      {
-        id: "table-package",
-        label: "Sample option: machine with Jtech table and stand",
-        kind: "package",
-        includes: ["Machine head", "Jtech sewing-machine table", "Stand"],
-        samplePrice: 11500,
-      },
-    ],
-    images: [],
-    specs: [
-      { label: "Machine type", value: null },
-      { label: "Drive", value: null },
-      { label: "Table size", value: null },
-      { label: "Warranty", value: null },
-    ],
-    availability: "available",
-  },
-  {
-    slug: "demo-model-3",
-    name: "Demo model 3",
-    category: "Traditional with table",
-    isDemo: true,
-    summary:
-      "Sample listing for a traditional machine with a table. Package contents are awaiting confirmation.",
-    suitability: null,
-    limitations: null,
-    setup: null,
-    configurations: [],
-    images: [],
-    specs: [
-      { label: "Machine type", value: null },
-      { label: "Drive", value: null },
-      { label: "Table size", value: null },
-      { label: "Warranty", value: null },
-    ],
-    availability: "unavailable",
   },
 ];
 

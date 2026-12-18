@@ -1,40 +1,32 @@
 import { test, expect } from "@playwright/test";
 
-const SLUGS = ["stylish-stitcher", "demo-model-2", "demo-model-3"];
-
-for (const slug of SLUGS) {
-  test(`detail ${slug}: one h1, breadcrumb, enquiry link carries the model`, async ({ page }) => {
-    const res = await page.goto(`/machines/${slug}`);
-    expect(res?.status()).toBe(200);
-    await expect(page.locator("h1")).toHaveCount(1);
-    const crumbs = page.getByRole("navigation", { name: "Breadcrumb" });
-    await expect(crumbs.getByRole("link", { name: "Home" })).toHaveAttribute("href", "/");
-    await expect(crumbs.getByRole("link", { name: "Machines" })).toHaveAttribute("href", "/machines");
-    await expect(crumbs.locator('[aria-current="page"]')).toHaveCount(1);
-    const cta = page.locator(".detail-top__actions .btn--primary");
-    await expect(cta).toHaveAttribute("href", `/enquiry?model=${slug}`);
-    // Other models only, never itself.
-    await expect(page.locator(`#others ~ * a[href="/machines/${slug}"]`)).toHaveCount(0);
-  });
-}
+// F-17: stylish-stitcher is the only catalogue detail page; it asks with a v2 household request that keeps the machine.
+test("detail stylish-stitcher: one h1, breadcrumb, the request keeps the machine", async ({ page }) => {
+  const res = await page.goto("/machines/stylish-stitcher");
+  expect(res?.status()).toBe(200);
+  await expect(page.locator("h1")).toHaveCount(1);
+  const crumbs = page.getByRole("navigation", { name: "Breadcrumb" });
+  await expect(crumbs.getByRole("link", { name: "Home" })).toHaveAttribute("href", "/");
+  await expect(crumbs.getByRole("link", { name: "Machines" })).toHaveAttribute("href", "/machines");
+  await expect(crumbs.locator('[aria-current="page"]')).toHaveCount(1);
+  const cta = page.locator(".detail-top__actions .btn--primary");
+  await expect(cta).toHaveAttribute("href", "/enquiry?intent=help&topic=household&product=stylish-stitcher");
+  await expect(page.locator('#others ~ * a[href="/machines/stylish-stitcher"]')).toHaveCount(0);
+});
 
 test("unknown model returns 404", async ({ request }) => {
   expect((await request.get("/machines/not-a-model")).status()).toBe(404);
 });
 
-test("unavailable model says so and changes the action label", async ({ page }) => {
-  await page.goto("/machines/demo-model-3");
-  await expect(page.getByRole("note")).toContainText("Currently unavailable");
-  await expect(page.getByRole("link", { name: "Ask about availability" })).toBeVisible();
-});
-
-test("package options list contents and labelled sample prices", async ({ page }) => {
+test("the retired sample listings 301 to the traditional machine, which shows no sample price", async ({ page, request }) => {
+  for (const slug of ["demo-model-2", "demo-model-3"]) {
+    const res = await request.get(`/machines/${slug}`, { maxRedirects: 0 });
+    expect(res.status()).toBe(301);
+  }
   await page.goto("/machines/demo-model-2");
-  const configs = page.locator(".configs li");
-  await expect(configs).toHaveCount(2);
-  for (const c of await configs.all()) await expect(c).toContainText("not a real offer");
-  await expect(configs.nth(0)).toContainText("Head only");
-  await expect(configs.nth(1)).toContainText("Package");
+  await expect(page).toHaveURL(/\/machines\/traditional$/);
+  await expect(page.locator("main")).not.toContainText("not a real offer");
+  await expect(page.locator(".variant-card")).toHaveCount(2);
 });
 
 test("breadcrumb JSON-LD matches the visible trail and no Product schema is claimed", async ({ request }) => {

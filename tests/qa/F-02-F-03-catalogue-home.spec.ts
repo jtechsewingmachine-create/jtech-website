@@ -1,24 +1,21 @@
 import { test, expect } from "@playwright/test";
 
-const SLUGS = ["stylish-stitcher", "demo-model-2", "demo-model-3"];
-
-test("machines listing shows three demo cards linking to detail pages", async ({ page }) => {
+// F-17: the two sample traditional listings are retired (301 to /machines/traditional); one demo card is left.
+test("machines listing shows the demo card and the traditional machine", async ({ page }) => {
   await page.goto("/machines");
   await expect(page.locator("h1")).toHaveCount(1);
   const links = page.getByRole("link", { name: /View machine details/ });
-  await expect(links).toHaveCount(3);
-  for (const [i, slug] of SLUGS.entries()) {
-    await expect(links.nth(i)).toHaveAttribute("href", `/machines/${slug}`);
-  }
-  await expect(page.getByText("Demo", { exact: true })).toHaveCount(3);
+  await expect(links).toHaveCount(1);
+  await expect(links.first()).toHaveAttribute("href", "/machines/stylish-stitcher");
+  await expect(page.getByText("Demo", { exact: true })).toHaveCount(1);
+  await expect(page.getByRole("link", { name: /Jtech traditional sewing machine/ })).toHaveAttribute("href", "/machines/traditional");
 });
 
-test("mock prices are always labelled and unknowns say awaiting", async ({ page }) => {
+test("no mock prices remain; unknowns say awaiting", async ({ page }) => {
   await page.goto("/machines");
-  const priceLines = page.locator(".product-card__facts li", { hasText: "₹" });
-  for (const line of await priceLines.all()) await expect(line).toContainText("not a real offer");
-  await expect(page.getByText("Price: awaiting confirmation")).toHaveCount(2);
-  await expect(page.getByText("Currently unavailable")).toHaveCount(1);
+  await expect(page.locator(".product-card__facts li", { hasText: "₹" })).toHaveCount(0);
+  await expect(page.getByText("Price: awaiting confirmation")).toHaveCount(1);
+  await expect(page.getByText("Currently unavailable")).toHaveCount(0);
 });
 
 test("listing and home content is in server HTML (no JS)", async ({ request }) => {

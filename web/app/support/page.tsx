@@ -1,121 +1,125 @@
 import Link from "next/link";
 import { seoFor } from "@/lib/seo";
-import { AWAITING } from "@/lib/products";
+import { getMessages } from "@/lib/i18n";
+import { HELP_PRODUCTS, helpHref, isHelpProduct, topicsFor } from "@/lib/help";
+import { site } from "@/lib/site.config";
+import { ContactFallback } from "@/components/ContactFallback";
+import { FocusOnHash } from "@/components/FocusOnHash";
+import { ArrowRight } from "@/components/Icons";
 
 const PATH = "/support";
 
 export const metadata = seoFor(PATH);
 
-const routes = [
-  {
-    title: "Buying a machine",
-    text: "Questions about a machine, what is included, or price.",
-    href: "/enquiry?intent=product",
-  },
-  {
-    title: "Demonstrations",
-    text: "Ask whether a demonstration can be arranged. Availability is awaiting confirmation.",
-    href: "/enquiry?intent=product",
-  },
-  {
-    title: "General repairs",
-    text: "Help with a machine that needs attention. Repair arrangements are awaiting confirmation.",
-    href: "/enquiry?intent=support",
-  },
-  {
-    title: "Warranty service",
-    text: "Questions about warranty. Warranty terms and authorised service are awaiting confirmation.",
-    href: "/enquiry?intent=support",
-  },
-  {
-    title: "Trade enquiries",
-    text: "Retailers and wholesale buyers asking about the range.",
-    href: "/enquiry?intent=trade",
-  },
-];
+type Props = { searchParams: Promise<{ model?: string | string[] }> };
 
-const coverage = [
-  "Warranty terms",
-  "Setup assistance",
-  "Repair arrangements",
-  "Authorised service coverage",
-];
+const MODELS = [...HELP_PRODUCTS, "unsure"] as const;
 
-export default function SupportPage() {
+/**
+ * Machine help (handoff screens `care`, `lessons`, `repair`, `supply`, `design`, `help`; F-17). A model picker
+ * with "I'm not sure", then tasks that each open a private help request to Jtech with the task and machine
+ * kept. No published setup or repair instructions, no serial number, no fee or warranty promise (Q12–Q14).
+ * Old deep links keep working: `/support`, `/support#contact`.
+ */
+export default async function SupportPage({ searchParams }: Props) {
+  const raw = (await searchParams).model;
+  const m = Array.isArray(raw) ? raw[0] : raw;
+  const product = isHelpProduct(m) ? m : undefined;
+  const chosen = product ?? (m === "unsure" ? "unsure" : undefined);
+  const { t } = await getMessages();
+  const c = t.care;
+
   return (
     <>
       <section className="container section page-intro">
-        <h1>
-          Jtech sewing machine <span className="accent">support</span>
-        </h1>
-        <p className="lede">
-          Ask about buying a machine, demonstrations, repairs, warranty or trade enquiries. Service
-          availability and terms are awaiting confirmation.
-        </p>
+        <h1>{c.title}</h1>
+        <p className="lede">{c.lede}</p>
       </section>
 
-      <section className="container section section--tight" aria-labelledby="help">
-        <h2 id="help">
-          How can we <span className="accent">help?</span>
-        </h2>
-        <ul className="route-grid">
-          {routes.map((r) => (
-            <li key={r.title}>
-              <h3>{r.title}</h3>
-              <p>{r.text}</p>
-              <Link href={r.href} className="link-arrow">
-                Contact about this<span className="visually-hidden"> for {r.title}</span>
+      <section className="container section section--tight" aria-labelledby="model-q">
+        <h2 id="model-q">{c.modelQ}</h2>
+        <p className="small">{c.modelNote}</p>
+        <ul className="model-picker" role="list">
+          {MODELS.map((id) => (
+            <li key={id}>
+              <Link
+                href={`/support?model=${id}#tasks`}
+                className="model-chip"
+                aria-current={chosen === id ? "true" : undefined}
+                scroll={false}
+              >
+                {c.models[id]}
+                {chosen === id && <span className="visually-hidden"> ({c.selected})</span>}
               </Link>
             </li>
           ))}
         </ul>
       </section>
 
-      <section className="band band--light" aria-labelledby="coverage">
+      <section className="container section section--tight" aria-labelledby="tasks">
+        <FocusOnHash id="tasks" />
+        <h2 id="tasks" tabIndex={-1}>
+          {c.tasksTitle}
+        </h2>
+        <ul className="route-grid help-tasks">
+          {topicsFor(product).map((topic) => {
+            const task = c.tasks[topic as keyof typeof c.tasks];
+            return (
+              <li key={topic}>
+                <h3>{task.title}</h3>
+                <p>{task.text}</p>
+                {task.note && <p className="small help-tasks__note">{task.note}</p>}
+                <Link href={helpHref({ topic, ...(product ? { product } : {}) })} className="link-arrow">
+                  {task.cta}
+                </Link>
+                {topic === "design" && (
+                  <Link href="/embroidery-work" className="req-link">
+                    {c.fabric}
+                  </Link>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+
+      <section className="band band--light" aria-labelledby="info">
         <div className="container detail-cols">
           <div>
-            <h2 id="coverage">Support information</h2>
-            <p>
-              Warranty terms, setup assistance, repair arrangements and authorised service coverage are
-              awaiting confirmation. A repair-partner network is not currently confirmed.
-            </p>
+            <h2 id="info">{c.infoTitle}</h2>
             <dl className="facts">
-              {coverage.map((label) => (
+              {c.info.map((label) => (
                 <div key={label}>
                   <dt>{label}</dt>
-                  <dd className="pending">{AWAITING}</dd>
+                  <dd className="pending">{c.awaiting}</dd>
                 </div>
               ))}
             </dl>
+            <p>{c.infoNote}</p>
           </div>
-          <div id="contact" tabIndex={-1}>
-            <h2>Contact Jtech</h2>
-            <p>
-              Jtech&apos;s phone number, email and opening hours are awaiting confirmation. Until then, use
-              the enquiry form and choose what you need help with.
+          <div className="help-other">
+            <h2 className="h-small">{c.buyTitle}</h2>
+            <p className="link-row">
+              <Link href="/machines/home-sewing" className="link-arrow">
+                {c.buyHome}
+              </Link>
+              <Link href="/machines/embroidery" className="link-arrow">
+                {c.buyEmb}
+              </Link>
             </p>
-            <Link href="/enquiry" className="btn btn--primary">
-              Open the enquiry form
+            <h2 className="h-small">{c.tradeTitle}</h2>
+            <Link href="/enquiry?intent=trade" className="btn btn--outline">
+              {c.tradeCta}
+              <ArrowRight />
             </Link>
           </div>
         </div>
       </section>
 
-      <section className="container section detail-cols" aria-label="Learning and locations">
-        <div>
-          <h2>Learning resources</h2>
-          <p>
-            Verified tutorials are not yet available in this prototype. Resource languages are awaiting
-            confirmation. Each <Link href="/machines">machine page</Link> lists what is known so far.
-          </p>
-        </div>
-        <div>
-          <h2>Locations and available services</h2>
-          <p>Location details and the services available at each location are awaiting confirmation.</p>
-          <Link href="/locations" className="link-arrow">
-            View locations
-          </Link>
-        </div>
+      {/* `/support#contact` was a published deep link (F-06): it still lands on a way to reach a person. */}
+      <section className="container section help-contact" id="contact" tabIndex={-1} aria-label={t.req.contact.title}>
+        <FocusOnHash id="contact" />
+        <ContactFallback t={{ ...t.req.contact, note: t.helpReq.contactNote }} {...site.contact} />
       </section>
     </>
   );

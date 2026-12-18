@@ -59,6 +59,15 @@ const nextConfig: NextConfig = {
     remotePatterns: [],
   },
 
+  // F-17 (U06): the two sample traditional listings are retired. Their one-to-one successor is the traditional
+  // machine page, so they move there with a 301 (web/CLAUDE.md rule 6), not a 200 or a redirect to a parent.
+  async redirects() {
+    return [
+      { source: "/machines/demo-model-2", destination: "/machines/traditional", statusCode: 301 },
+      { source: "/machines/demo-model-3", destination: "/machines/traditional", statusCode: 301 },
+    ];
+  },
+
   async headers() {
     const rules = [{ source: "/:path*", headers: securityHeaders }];
 

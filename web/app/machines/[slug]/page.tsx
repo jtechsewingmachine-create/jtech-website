@@ -10,6 +10,7 @@ import {
 } from "@/lib/products";
 import { ProductMedia } from "@/components/ProductMedia";
 import { ProductGrid } from "@/components/ProductCard";
+import { helpHref, isHelpProduct } from "@/lib/help";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -31,7 +32,10 @@ export default async function MachinePage({ params }: Props) {
   if (!product) notFound();
 
   const unavailable = product.availability === "unavailable";
-  const enquiry = `/enquiry?model=${product.slug}`;
+  // F-17: a machine with a public help ID asks with the v2 help request (machine kept); others keep the legacy form.
+  const helpId = isHelpProduct(product.slug) ? product.slug : undefined;
+  const enquiry = helpId ? helpHref({ topic: "household", product: helpId }) : `/enquiry?model=${product.slug}`;
+  const question = helpId ? helpHref({ topic: "lessons", product: helpId }) : `${enquiry}&intent=product`;
   const others = products.filter((p) => p.slug !== product.slug);
   const [lead, ...rest] = product.images;
 
@@ -87,8 +91,11 @@ export default async function MachinePage({ params }: Props) {
             <Link href={enquiry} className="btn btn--primary">
               {unavailable ? "Ask about availability" : "Ask about this machine"}
             </Link>
-            <Link href="/machines" className="link-arrow">
-              Explore all machines
+            <Link href="/locations?need=home" className="btn btn--outline">
+              Find a shop
+            </Link>
+            <Link href="/machines/home-sewing" className="link-arrow">
+              All home sewing machines
             </Link>
           </div>
           <p className="small">
@@ -151,11 +158,11 @@ export default async function MachinePage({ params }: Props) {
               {product.name} are awaiting confirmation.
             </p>
             <div className="link-row">
-              <Link href="/support" className="link-arrow">
-                View support options
+              <Link href={helpId ? `/support?model=${helpId}#tasks` : "/support"} className="link-arrow">
+                Machine help
               </Link>
-              <Link href="/locations" className="link-arrow">
-                View locations
+              <Link href="/locations?need=home" className="link-arrow">
+                Find a shop
               </Link>
             </div>
           </div>
@@ -166,8 +173,8 @@ export default async function MachinePage({ params }: Props) {
               You can include a usage question in your enquiry.
             </p>
             <div className="link-row">
-              <Link href={`${enquiry}&intent=product`} className="link-arrow">
-                Ask a product question
+              <Link href={question} className="link-arrow">
+                {helpId ? "Ask for help learning" : "Ask a product question"}
               </Link>
             </div>
           </div>

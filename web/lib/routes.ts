@@ -97,28 +97,30 @@ export const routes: Route[] = [
     priority: 0.8,
   },
   {
-    path: "/machines/demo-model-2",
-    breadcrumb: "Demo model 2",
-    targetQuery: "jtech demo model 2",
+    // F-17 (handoff screen `sew`): the sewing-machine choice from the home page.
+    path: "/machines/home-sewing",
+    breadcrumb: "Home sewing machines",
+    targetQuery: "jtech home sewing machine",
     intent: "commercial",
     pageType: "child",
     clusterParent: "/machines",
-    title: "Jtech Traditional Sewing Machine With Table | Demo Model 2",
+    title: "Jtech Home Sewing Machines | Traditional or White",
     description:
-      "Demo model 2: a sample Jtech traditional sewing machine listing comparing a head-only option with a table and stand package, with sample prices marked as such.",
-    priority: 0.7,
+      "Jtech sewing machines for home stitching and tailoring: the traditional black machine, head only or full set, or the white Stylish Stitcher. Ask or find a shop.",
+    priority: 0.8,
   },
   {
-    path: "/machines/demo-model-3",
-    breadcrumb: "Demo model 3",
-    targetQuery: "jtech demo model 3",
+    // F-17 (handoff screen `set`): successor of the retired demo-model-2 and demo-model-3 listings (301).
+    path: "/machines/traditional",
+    breadcrumb: "Traditional machine",
+    targetQuery: "jtech traditional sewing machine",
     intent: "commercial",
     pageType: "child",
     clusterParent: "/machines",
-    title: "Jtech Traditional Sewing Machine | Demo Model 3 Listing",
+    title: "Jtech Traditional Sewing Machine | Head Only or Full Set",
     description:
-      "Demo model 3: a sample Jtech traditional sewing machine with a table, shown as currently unavailable, with routes to ask about availability or other machines.",
-    priority: 0.6,
+      "The Jtech traditional black sewing machine: the machine head alone, or a full set with a Jtech table and stand. Motor and accessories are confirmed separately.",
+    priority: 0.7,
   },
 
   {
@@ -164,9 +166,9 @@ export const routes: Route[] = [
     intent: "informational",
     pageType: "utility",
     clusterParent: null,
-    title: "Jtech Sewing Machine Support | Repairs, Warranty, Contact",
+    title: "Jtech Sewing Machine Support | Lessons, Repairs, Supplies",
     description:
-      "How to get help with a Jtech sewing machine: buying, demonstrations, repairs, warranty and trade enquiries, with what is confirmed and what is still pending.",
+      "Help with a Jtech sewing machine: learning to use it, a repair or warranty question, thread and supplies, or a design file. A person replies; no serial needed.",
     priority: 0.6,
   },
   {

@@ -1,6 +1,6 @@
 import { test, expect, type Page } from "@playwright/test";
 
-const ROUTES = ["/", "/machines", "/machines/stylish-stitcher", "/machines/demo-model-2", "/machines/demo-model-3", "/enquiry", "/enquiry/confirmation", "/support", "/locations"];
+const ROUTES = ["/", "/machines", "/machines/stylish-stitcher", "/machines/home-sewing", "/machines/traditional", "/enquiry", "/enquiry/confirmation", "/support", "/locations"];
 
 // ---- metadata per route -------------------------------------------------
 test("metadata: unique titles/descriptions, absolute self canonical, absolute og/twitter image", async ({ page }) => {
@@ -135,10 +135,10 @@ async function focusInfo(page: Page) {
 }
 const rgb = (c: string) => (c.match(/[\d.]+/g) || []).slice(0, 3).map(Number);
 
-test("focus indicator: every tab stop has a visible >=2px outline with >=3:1 contrast on /, /enquiry, /machines/demo-model-2", async ({ page, isMobile }) => {
+test("focus indicator: every tab stop has a visible >=2px outline with >=3:1 contrast on /, /enquiry, /machines/traditional", async ({ page, isMobile }) => {
   test.skip(isMobile, "keyboard focus is a desktop concern");
   const fails: string[] = [];
-  for (const path of ["/", "/enquiry", "/machines/demo-model-2"]) {
+  for (const path of ["/", "/enquiry", "/machines/traditional"]) {
     await page.goto(path);
     for (let i = 0; i < 45; i++) {
       await page.keyboard.press("Tab");
@@ -154,7 +154,7 @@ test("focus indicator: every tab stop has a visible >=2px outline with >=3:1 con
 test("forced-colors: outline survives, controls keep borders, no overflow, text visible", async ({ page, browserName, isMobile }) => {
   test.skip(browserName !== "chromium" || isMobile, "forced-colors emulation is Chromium-only");
   await page.emulateMedia({ forcedColors: "active" });
-  for (const path of ["/", "/enquiry", "/machines/demo-model-2"]) {
+  for (const path of ["/", "/enquiry", "/machines/traditional"]) {
     await page.goto(path);
     expect(await page.evaluate(() => matchMedia("(forced-colors: active)").matches)).toBe(true);
     await page.keyboard.press("Tab");

@@ -2177,7 +2177,8 @@ main:has(> .how:last-child) + .site-footer {
   outline-offset: 4px;
 }
 
-.req-form .field input {
+.req-form .field input,
+.req-form .field textarea {
   border-radius: 10px;
   font-size: 1.0625rem; /* ≥16px: phones do not zoom into the field */
 }
@@ -2767,4 +2768,238 @@ main:has(> .how:last-child) + .site-footer {
 .field__hint--note {
   color: var(--fg);
   font-weight: 600;
+}
+
+/* ---------- F-17: machine help, home sewing, traditional machine, garment work ---------- */
+
+/* Help note: a live count under the field; over the limit it turns to the error colour. */
+.field__count {
+  margin: 0.25rem 0 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+  text-align: right;
+}
+
+.field__count--over {
+  color: var(--red-dark);
+  font-weight: 700;
+}
+
+/* A visitor's note keeps its line breaks on the review. */
+.req-summary__note {
+  white-space: pre-wrap;
+  font-weight: 500 !important;
+}
+
+/* The machine chosen before the shop search, carried into every request (Q07). */
+.shops__for {
+  margin: 0.5rem 0 0;
+  font-weight: 700;
+}
+
+/* Machine help: a row of machine chips; the chosen one is filled. */
+.model-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.625rem;
+  margin: 1rem 0 clamp(1.75rem, 4vw, 2.5rem);
+  padding: 0;
+  list-style: none;
+}
+
+.model-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--fg);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.model-chip:hover {
+  border-color: var(--fg);
+}
+
+.model-chip[aria-current] {
+  border-color: var(--fg);
+  background: var(--fg);
+  color: #fff;
+}
+
+.help-tasks li {
+  border-radius: var(--radius-sm);
+  background: var(--card);
+}
+
+.help-tasks .link-arrow {
+  margin-top: auto;
+}
+
+.help-tasks__note {
+  color: var(--muted);
+}
+
+.help-other .h-small + .link-row,
+.help-other .h-small + .btn {
+  margin-bottom: 1.5rem;
+}
+
+.help-contact {
+  max-width: 36rem;
+}
+
+.help-pick__list {
+  display: grid;
+  gap: 0.75rem;
+  max-width: 40rem;
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Home sewing: two machine cards side by side, stacked on phones. */
+.sew-choices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+  margin: 0 0 clamp(2rem, 5vw, 3rem);
+  padding: 0;
+  list-style: none;
+}
+
+.sew-choices > li {
+  display: flex;
+}
+
+.sew-choices .machine-card {
+  flex: 1;
+}
+
+.sew-choices .link-arrow {
+  margin-top: 0.5rem;
+}
+
+/* No approved photo yet: a calm, labelled placeholder rather than a stand-in image (D-043). */
+.machine-card__media--pending {
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: var(--surface);
+  color: var(--muted);
+  font-weight: 600;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+/* Traditional machine: head only vs full set. */
+.variant-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+  margin: 1.25rem 0 clamp(2rem, 5vw, 3rem);
+  padding: 0;
+  list-style: none;
+}
+
+.variant-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: clamp(1.25rem, 3vw, 1.75rem);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--card);
+  box-shadow: var(--shadow);
+}
+
+.variant-card h3,
+.variant-card p {
+  margin: 0;
+}
+
+.variant-card__for {
+  color: var(--muted);
+}
+
+.variant-card__inc {
+  margin: 0.25rem 0;
+}
+
+.variant-card__inc dt {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.variant-card__inc dd {
+  margin: 0;
+  font-weight: 700;
+}
+
+.variant-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: auto;
+  padding-top: 0.75rem;
+}
+
+/* Garment work search: the use case on its own row, then place and the button. */
+.work-search {
+  grid-template-columns: minmax(0, 1fr) auto;
+  margin: 1.5rem 0;
+}
+
+.work-search .choice {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 40rem) {
+  .work-search {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* UI-1: on phones the two home sewing cards stack, picture on top, so neither text column is squeezed. */
+@media (max-width: 40rem) {
+  .sew-choices,
+  .variant-cards {
+    grid-template-columns: 1fr;
+  }
+
+  .sew-choices .machine-card {
+    flex-direction: column;
+  }
+
+  .sew-choices .machine-card__media {
+    flex: none;
+    aspect-ratio: 16 / 10;
+  }
+
+  .sew-choices .machine-card__body {
+    padding: 1rem 1.15rem 1.15rem;
+  }
+}
+
+/* UI-7, UI-8: a row of standalone links gets full-size tap targets and the usual gap before the arrow,
+   even when the row is a paragraph (which otherwise makes its links inline). */
+.link-row > a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+/* An arrow link drawn as plain text inside a card body has no flex gap: space the arrow itself. */
+span.link-arrow::after {
+  margin-left: 0.4em;
+}
+
+/* Machine list in Kannada: the demo card below still reads from the English catalogue. */
+.range-note {
+  margin: 0 0 1rem;
+  color: var(--muted);
+  font-size: 0.9375rem;
 }

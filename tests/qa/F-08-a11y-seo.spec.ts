@@ -5,8 +5,8 @@ const ROUTES = [
   "/",
   "/machines",
   "/machines/stylish-stitcher",
-  "/machines/demo-model-2",
-  "/machines/demo-model-3",
+  "/machines/home-sewing", // F-17: replaces the retired demo-model-2/3 (301)
+  "/machines/traditional",
   "/enquiry",
   "/enquiry/confirmation",
   "/support",
@@ -65,7 +65,7 @@ test.describe("reduced motion", () => {
 });
 
 test("tap targets: interactive controls are at least 24x24 (WCAG 2.5.8), buttons/nav 44px tall", async ({ page }) => {
-  for (const path of ["/", "/enquiry", "/machines/demo-model-2"]) {
+  for (const path of ["/", "/enquiry", "/machines/traditional"]) {
     await page.goto(path);
     const small = await page.evaluate(() =>
       [...document.querySelectorAll<HTMLElement>("main a, main button, main select, main input:not(#website), header a, footer a")]

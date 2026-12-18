@@ -20,3 +20,4 @@
 - F-15: the visitor's Kannada town is matched through a short alias list in `web/lib/shops.ts`. Real listings should carry their Kannada names (P-11).
 - F-16 UI-4: the selected radio card (red border, pink fill) looks like the error state. Choose a neutral or brand-tinted selected style across all forms at once.
 - F-16 UI-6: shop codes with a hyphen can break across lines in Kannada at 320px; use a non-breaking hyphen or nowrap when real codes are known (P-14).
+- F-17 QA-2: drafts use one tab-only slot (D-051). Opening another help task with `resume=1` discards the earlier draft. Consider one slot per scope with a short expiry if visitors lose drafts in practice.

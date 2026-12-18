@@ -15,7 +15,7 @@ test.describe("home", () => {
     expect((await page.locator(".home-hero__lede").boundingBox())!.y).toBeLessThan(vh);
     expect((await page.locator(".machine-card--emb").boundingBox())!.y).toBeLessThan(vh);
     const links = await page.locator(".machine-choices a, .task-rows a").evaluateAll((as) => as.map((a) => a.getAttribute("href")));
-    expect(links).toEqual(["/machines/embroidery", "/machines", "/embroidery-work", "/support"]);
+    expect(links).toEqual(["/machines/embroidery", "/machines/home-sewing", "/embroidery-work", "/support"]); // F-17: sewing card → home sewing choice
   });
 
   test("the illustration is always tagged as an illustration, the photo as a studio image", async ({ page }) => {
@@ -102,11 +102,21 @@ test.describe("language", () => {
 
   test("pages without Kannada copy say so and mark their content English", async ({ page }) => {
     await kn(page);
-    for (const path of ["/machines", "/support", "/enquiry", "/machines/stylish-stitcher", "/nope"]) { // /locations is translated since F-15
+    for (const path of ["/enquiry", "/machines/stylish-stitcher", "/nope"]) { // /locations (F-15), /support and /machines (F-17) are translated
       await page.goto(path);
       await expect(page.locator(".untranslated"), path).toBeVisible();
       await expect(page.locator('main [lang="en"] h1'), path).toHaveCount(1);
     }
+  });
+
+  test("the machine list is in Kannada; only the English demo card is marked English", async ({ page }) => {
+    await kn(page);
+    await page.goto("/machines");
+    await expect(page.locator(".untranslated")).toHaveCount(0);
+    await expect(page.locator("h1")).toContainText("ಹೊಲಿಗೆ ಮಷಿನ್");
+    await expect(page.getByRole("link", { name: "ಮನೆ ಬಳಕೆಯ ಹೊಲಿಗೆ ಮಷಿನ್‌ಗಳನ್ನು ಹೋಲಿಸಿ" })).toBeVisible();
+    await expect(page.locator(".range-note")).toBeVisible();
+    await expect(page.locator('main [lang="en"] .product-card')).toHaveCount(1);
   });
 
   test("English pages have no untranslated notice", async ({ page }) => {

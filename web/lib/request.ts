@@ -3,11 +3,14 @@
  * answer before sending; the API stays the authority. Keep both in sync (D-046).
  */
 import type { Locale } from "./i18n";
+import { NOTE_MAX, type HelpContext } from "./help";
 
 /** "visit" is offered only for a verified visit site (F-15); the API also refuses it unless VISIT_REQUESTS is on. */
 export type SalesIntent = "price" | "video" | "visit";
 export const SALES_INTENTS: readonly SalesIntent[] = ["price", "video", "visit"];
 export const isSalesIntent = (v: unknown): v is SalesIntent => SALES_INTENTS.includes(v as SalesIntent);
+/** F-17: owner help and household questions are "help" requests with a topic (lib/help.ts). */
+export type RequestIntent = SalesIntent | "help";
 
 export type Reply = "call" | "wa";
 
@@ -25,9 +28,11 @@ export interface Draft {
   share: boolean;
   /** CR-2: the shop ("CODE@revision") that "to" and "share" refer to, so a stored tick never moves to another shop. */
   shareFor: string;
+  /** Help requests only (F-17): an optional short note, at most NOTE_MAX characters. */
+  note: string;
 }
 
-export const EMPTY_DRAFT: Draft = { place: "", phone: "", reply: "", shop: "", introSource: "manual", to: "jtech", share: false, shareFor: "" };
+export const EMPTY_DRAFT: Draft = { place: "", phone: "", reply: "", shop: "", introSource: "manual", to: "jtech", share: false, shareFor: "", note: "" };
 
 /** A named shop the visitor chose from the list (F-16), as the server confirmed it for this page. */
 export interface ShopChoice {
@@ -40,7 +45,7 @@ export interface ShopChoice {
 /** The key a stored "who should reply" choice is bound to (CR-2). */
 export const shareKey = (c: ShopChoice) => `${c.code}@${c.revision}`;
 
-export type Field = "place" | "phone" | "reply" | "shop" | "share";
+export type Field = "place" | "phone" | "reply" | "shop" | "share" | "note";
 export type FieldErrors = Partial<Record<Field, "required" | "format">>;
 
 export const NOTICE_VERSION: Record<Locale, string> = { en: "response-en-v1", kn: "response-kn-v1" };
@@ -84,7 +89,7 @@ export function normaliseMobile(raw: string): string | null {
 /** For the review screen: the number as the owner will recognise it. Never put it in a URL. */
 export const formatMobile = (m: string) => `${m.slice(0, 5)} ${m.slice(5)}`;
 
-export function validateDraft(d: Draft, shopChoice?: ShopChoice): FieldErrors {
+export function validateDraft(d: Draft, shopChoice?: ShopChoice, help?: HelpContext): FieldErrors {
   const e: FieldErrors = {};
   const place = parsePlace(d.place);
   if (typeof place === "string") e.place = place;
@@ -95,18 +100,26 @@ export function validateDraft(d: Draft, shopChoice?: ShopChoice): FieldErrors {
   // Control characters only (Cc), as Go's unicode.IsControl; format characters such as ZWJ are allowed (CR-5).
   if (shop && (runes(shop) > INTRO_MAX || /\p{Cc}/u.test(shop))) e.shop = "format";
   if (shopChoice && d.to === "shop" && !d.share) e.share = "required";
+  // As the API's note rule: line breaks and tabs are fine, other control characters are not.
+  const note = d.note.trim();
+  if (help && note && (runes(note) > NOTE_MAX || /[^\P{Cc}\n\r\t]/u.test(note))) e.note = "format";
   return e;
 }
 
 /** The exact body the API receives. Built once per reviewed draft and resent unchanged on a replay. */
-export function buildPayload(intent: SalesIntent, locale: Locale, d: Draft, shopChoice?: ShopChoice) {
+export function buildPayload(intent: RequestIntent, locale: Locale, d: Draft, shopChoice?: ShopChoice, help?: HelpContext) {
   const place = parsePlace(d.place) as { town?: string; pin?: string };
   const shop = collapse(d.shop);
   // The introducer and the recipient are independent (handoff D06): a scanned shop never becomes the recipient.
   const named = shopChoice && intent === "price" && d.to === "shop" && d.share;
+  // Help: the machine is optional ("I'm not sure" sends none) and a variant exists only for the traditional machine.
+  const product = intent === "help" ? help?.product : "embroidery";
+  const note = intent === "help" ? d.note.trim() : "";
   return {
     intent,
-    productId: "embroidery",
+    ...(product ? { productId: product } : {}),
+    ...(intent === "help" && help ? { topic: help.topic, ...(help.variant ? { variant: help.variant } : {}) } : {}),
+    ...(note ? { note } : {}),
     locale: API_LOCALE[locale],
     place,
     phone: normaliseMobile(d.phone) ?? "",
@@ -147,7 +160,7 @@ export type SendResult =
   | { kind: "failed" } // refused before anything was stored (400, 403, 413, 415): nothing was saved
   | { kind: "unknown" }; // may or may not have arrived: resend the same attempt before anything else
 
-const FIELD_FROM_API: Record<string, Field> = { place: "place", phone: "phone", reply: "reply", introduction: "shop", shopShare: "share" };
+const FIELD_FROM_API: Record<string, Field> = { place: "place", phone: "phone", reply: "reply", introduction: "shop", shopShare: "share", note: "note" };
 
 /**
  * One attempt. The same key + the same body is safe to repeat: the API returns the stored receipt
@@ -203,7 +216,8 @@ export function newAttemptKey(): string {
 export const DRAFT_KEY = "jt-request";
 
 export interface Stored {
-  intent: SalesIntent;
+  /** The page the draft belongs to: the sales intent, or a help scope such as "help:repair:traditional:" (F-17). */
+  intent: string;
   step: "edit" | "review" | "pending" | "sent";
   draft: Draft;
   attempt?: { key: string; payload: Payload }; // the reviewed draft being sent; kept until resolved
@@ -217,7 +231,7 @@ const obj = (v: unknown): Record<string, unknown> | null => (v && typeof v === "
  * Reads this tab's stored request and checks its shape (QA-4): anything missing or of the wrong type is
  * dropped, so a damaged or hand-edited entry falls back to the nearest safe step instead of crashing.
  */
-export function loadStored(intent: SalesIntent): Stored | null {
+export function loadStored(intent: string): Stored | null {
   let raw: Record<string, unknown> | null;
   try {
     raw = obj(JSON.parse(sessionStorage.getItem(DRAFT_KEY) ?? "null"));
@@ -236,6 +250,7 @@ export function loadStored(intent: SalesIntent): Stored | null {
     to: d.to === "shop" ? "shop" : "jtech",
     share: d.share === true,
     shareFor: str(d.shareFor),
+    note: str(d.note),
   };
 
   const a = obj(raw.attempt);

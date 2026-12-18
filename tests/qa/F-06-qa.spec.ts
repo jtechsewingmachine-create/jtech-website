@@ -24,7 +24,8 @@ test("support is noindex-consistent and absent from sitemap if noindex; location
 test("no invented contact details, addresses or warranty durations", async ({ page }) => {
   for (const p of ["/support", "/locations"]) {
     await page.goto(p);
-    const t = (await page.locator("main").innerText()) || "";
+    // F-17: /support#contact shows the owner-given business number (D-052, site.config); nothing else phone-like.
+    const t = ((await page.locator("main").innerText()) || "").replace(/\+91 63619 56388|916361956388|\+916361956388/g, "");
     expect(t, p).not.toMatch(/\+?\d[\d\s-]{8,}\d/); // phone-like
     expect(t, p).not.toMatch(/[\w.]+@[\w.]+\.\w+/);
     expect(t, p).not.toMatch(/\b(km|miles|open now|24\/7|authorised service centre)\b/i);
@@ -32,27 +33,31 @@ test("no invented contact details, addresses or warranty durations", async ({ pa
   }
 });
 
-test("every route card maps to the intended enquiry intent and form preselects it", async ({ page }) => {
+// F-17: Machine help tasks open v2 help requests with the task (and machine) kept; trade stays on the legacy form.
+test("every help task opens a request for that task; trade keeps the legacy trade form", async ({ page }) => {
   const expected: Record<string, string> = {
-    "Buying a machine": "product",
-    Demonstrations: "product",
-    "General repairs": "support",
-    "Warranty service": "support",
-    "Trade enquiries": "trade",
+    "Ask for help learning": "lessons",
+    "Ask about a repair": "repair",
+    "Ask about supplies": "supply",
+    "Ask for a design estimate": "design",
+    "Ask Jtech": "other",
   };
-  for (const [name, intent] of Object.entries(expected)) {
+  for (const [name, topic] of Object.entries(expected)) {
     await page.goto("/support");
-    await page.getByRole("link", { name: new RegExp(`Contact about this for ${name}`) }).click();
-    await expect(page).toHaveURL(new RegExp(`intent=${intent}$`));
-    await expect(page.getByLabel(/What would you like help with/)).toHaveValue(intent === "product" ? "product" : intent);
+    await page.getByRole("link", { name, exact: true }).click();
+    await expect(page).toHaveURL(new RegExp(`intent=help&topic=${topic}$`));
+    await expect(page.getByRole("button", { name: "Check my request" })).toBeVisible();
   }
+  await page.goto("/support");
+  await page.getByRole("link", { name: "Send a trade enquiry" }).click();
+  await expect(page.getByLabel(/What would you like help with/)).toHaveValue("trade");
 });
 
-test("support->locations link works (F-15: the fictional entries are gone)", async ({ page }) => {
+test("support -> find a shop and the machine pages", async ({ page }) => {
   await page.goto("/support");
-  await page.getByRole("link", { name: "View locations" }).click();
-  await expect(page).toHaveURL(/\/locations$/);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Find a Jtech shop near you");
+  await page.getByRole("link", { name: "Home sewing machines" }).click();
+  await expect(page).toHaveURL(/\/machines\/home-sewing$/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Jtech home sewing machines");
 });
 
 test("#contact direct load: visible below sticky header and focusable", async ({ page }) => {

@@ -4,7 +4,7 @@ The single list of work that is blocked on the owner: decisions, accounts, APIs,
 
 **For a new chat:** read this file after `workflow/FEATURES.md`. Never treat a row here as done until the owner's answer is recorded in the row and in `workflow/DECISIONS.md`. Owner working style (2026-12-18): keep building through the features; mock what is blocked; list it here; report "done" only when everything left is in this file.
 
-Last updated: 2026-12-18 (F-16 done; F-17 next).
+Last updated: 2026-12-18 (F-17 done; F-18 next).
 
 ## Before the next deploy (order matters)
 
@@ -40,5 +40,13 @@ Last updated: 2026-12-18 (F-16 done; F-17 next).
 | P-14 | Named-shop requests (a shop replies with the buyer's permission): signed partner agreements; each shop's agreement to receive requests (`named: true` in the directory); the sharing notice wording ("what the shop gets, and why"); how shops are told about a request (no partner view or notification exists); the commission and dispute process (handoff S04, S05, S08, S09: staff and partner operations). | Built and tested on synthetic fixtures; **off** in production. To turn on: mark eligible shops `named: true`, apply the migrations (P-01), then set `NAMED_SHOPS=on` on **both** Vercel and Render. Shop QR links (`/machines/embroidery?shop=CODE`) work as soon as a shop is listed: the buyer can confirm the shop, and it is recorded as an introduction only. | D-054 |
 | P-13 | Map with directions | Off. It needs verified coordinates for each shop and a map provider (account, maybe paid). The list works without it. | D-053 |
 
+## Home machines, help and garment work (F-17)
+
+| # | Needs | Meanwhile | Ref |
+| --- | --- | --- | --- |
+| P-15 | Traditional black machine facts: the models (the handoff plans four), approved photos, what the machine head includes, the exact contents of the full set (table, stand, drawer…), whether a motor, pedal, belt or installation can be added and how it is priced, warranty. Also the Stylish Stitcher's confirmed type, stitch options and package. | `/machines/traditional` explains head only vs full set; every fact above reads "Awaiting confirmation"; no price or photo. The variant (head or set) is kept on every request and shop search. Add facts to `web/lib/messages.ts` (`trad`) or a product record once confirmed. | D-055 |
+| P-16 | Who answers help requests (lessons, repairs, supplies, design files, household questions), and the real terms: repair fees and visits, warranty, supply stock and delivery, design-file price, rights, revisions and stitch tests. Checked guides for each model, if any. | Every task opens a private request to Jtech (`intent=help`, topic kept). The pages and receipts say nothing is confirmed until a person replies. No instructions are published. | D-055 |
+| P-17 | Embroiderers who agree to be listed: public name, area (not a home address), the work they accept (my garment / extra shop orders), work samples they own, capacity if given, how they want to be contacted, and their written agreement. | `/embroidery-work` searches by town or PIN and always says "No embroiderers listed in {place} yet", with another place and no substitute seller (Q10). The page stays `noindex`. Add profiles to `web/lib/makers.ts` once agreed. | D-055 |
+
 ## Later features that will add rows here
-F-17 (household/help, traditional machine, embroiderer directory) and F-18 (release evidence) add their own rows as they are built: real shop data, partner agreements and consent wording, a staffed demo site for visits, opted-in embroiderers, traditional-machine facts and photos, and the hosting plans for launch (D-038).
+F-18 (release evidence) adds its own rows: the hosting plans for launch (D-038) and anything the release check finds.

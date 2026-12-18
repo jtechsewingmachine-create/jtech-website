@@ -110,18 +110,16 @@ test("static media is served; the retired demo video is gone (D-048)", async ({ 
 
 test("machines listing: exact card content, heading structure and honesty labels", async ({ page }) => {
   await page.goto("/machines");
+  // F-17: only the Stylish Stitcher is a demo card; the sample traditional listings and their mock prices are gone.
   const cards = page.locator("article.product-card");
-  await expect(cards).toHaveCount(3);
+  await expect(cards).toHaveCount(1);
   await expect(cards.nth(0)).toContainText("Price: awaiting confirmation");
-  await expect(cards.nth(1)).toContainText("Sample price from ₹6,500 (not a real offer)");
-  await expect(cards.nth(1)).toContainText("Sample option: machine head only");
   await expect(cards.nth(0)).toContainText("Type awaiting confirmation");
   await expect(cards.nth(0)).not.toContainText("Electric");
   await expect(cards.nth(0)).not.toContainText("compact");
-  await expect(cards.nth(2)).not.toContainText("drawer");
-  for (let i = 0; i < 3; i++) await expect(cards.nth(i)).toContainText("Suitability: awaiting confirmation");
-  await expect(cards.nth(2)).toContainText("Currently unavailable");
-  await expect(page.getByText("Photo pending")).toHaveCount(2);
+  await expect(cards.nth(0)).toContainText("Suitability: awaiting confirmation");
+  await expect(page.locator("main")).not.toContainText("Sample price");
+  await expect(page.getByText("Photos awaiting confirmation")).toHaveCount(1);
   // H1 should carry the registered targetQuery (web/CLAUDE.md rule 3: "jtech sewing machine models")
   const h1 = (await page.locator("h1").innerText()).toLowerCase();
   expect(h1).toContain("jtech sewing machine");

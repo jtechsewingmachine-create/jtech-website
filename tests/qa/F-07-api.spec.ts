@@ -1,7 +1,7 @@
 import { test, expect, type Page } from "@playwright/test";
 
 async function fillValid(page: Page) {
-  await page.goto("/enquiry?model=demo-model-2");
+  await page.goto("/enquiry?model=stylish-stitcher"); // F-17: the sample listings are retired
   await page.getByLabel("Name (required)").fill("Asha");
   await page.getByLabel("Contact number (required)").fill("98765 43210");
 }
@@ -14,7 +14,7 @@ test("end to end: form posts to the Go API through the proxy and confirms", asyn
   ]);
   expect(new URL(req.url()).origin).toBe(new URL(page.url()).origin); // same-origin, no CORS
   const body = req.postDataJSON();
-  expect(body).toMatchObject({ name: "Asha", phone: "98765 43210", intent: "product", model: "demo-model-2", website: "" });
+  expect(body).toMatchObject({ name: "Asha", phone: "98765 43210", intent: "product", model: "stylish-stitcher", website: "" });
   await expect(page).toHaveURL(/\/enquiry\/confirmation$/);
   await expect(page.getByRole("heading", { name: "Enquiry sent" })).toBeVisible();
 });

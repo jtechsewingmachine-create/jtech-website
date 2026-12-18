@@ -196,3 +196,25 @@ Sources: handoff UX "List, map and no match", SERVICES §2–3, acceptance Q04, 
 
 Sources: handoff UX "Shop-originated entry", SERVICES §2–4, decisions D06/P01, acceptance S01, S02, S03, S06, S07, S10 · builder
 
+## D-055 — Household and owner-help routes: help requests on v2, a traditional page instead of sample listings, an empty garment directory
+2026-12-18 · F-17 ·
+- **Help requests:** every owner-help task (learn, repair or warranty, thread and supplies, design file, something else) and every home-machine question opens the shared request form as `intent=help` with its `topic`. The machine (`product`) is optional ("I'm not sure" sends none), and the variant (`head`/`set`) exists only for the traditional machine.
+  - The form adds an optional note (at most 300 characters, line breaks kept). Over the limit the note is kept and flagged, never cut.
+  - Help always goes to Jtech: there is no shop choice and no permission box, and a shop's help action never shares the number (Q15).
+  - Each task's text and receipt say what is not confirmed (repair, visit, fee, warranty cover; design scope, rights and stitch test). No setup or repair instructions are published (Q12–Q14).
+  - A draft is stored per task and machine, so a repair draft never fills a lessons form.
+- **Machine help (`/support`):** a machine picker with "I'm not sure", and tasks filtered by machine (a design file only for the embroidery machine or "not sure"). Now in English and Kannada (it was English-only, D-045).
+  - Old links still work: `/support`, `/support#contact` (now the business contact) and the legacy forms (`/enquiry?intent=support|trade|product|general`). They stay on the legacy form instead of being guessed into a v2 task: their intent is kept as it was (U06).
+- **Home machines:**
+  - `/machines/home-sewing` puts the traditional black machine beside the white Stylish Stitcher.
+  - `/machines/traditional` is a page of its own: head only vs full set, "Already have a table?", and motor, pedal, belt, accessories and installation separate unless confirmed in writing. Models, photos, price and warranty read "Awaiting confirmation" (P-15).
+  - The two sample listings `/machines/demo-model-2|3`, with their mock prices, are retired with a 301 to `/machines/traditional`, their one-to-one successor (web rule 6).
+  - The Stylish Stitcher page keeps its slug and photos, and asks with a v2 household request that keeps the machine.
+  - The variant travels into the shop search (`/locations?need=home&product=traditional&variant=head`) and from there into each shop's help link (Q07). The home page's sewing card now opens `/machines/home-sewing`.
+- **Shop cards:** home, repair, supplies and training actions open v2 help requests with the matching topic and the shop's town (closes F-15 CR-2). "No confirmed shop" for a help need does the same.
+- **Garment work (`/embroidery-work`):** a GET search by town or PIN, with "My garment" / "Extra shop orders" kept in the URL. With no opted-in makers (P-17), every search says so, offers another place, and never suggests a machine seller (Q10). A machine-ready design file links to machine help; buying a machine stays a separate link.
+- **Review follow-ups (round 1):** on a help request the optional "Shop that helped you" field is hidden unless a confirmed scan filled it (or it already holds text the visitor can clear), so help never reads as a shop choice. `/machines` is translated; only the English demo product card keeps `lang="en"` with a short Kannada note.
+- **Not built:** maker profiles, cards and contact (they need opted-in makers); private uploads and repair history (handoff: later, once verified); checkout.
+
+Sources: handoff UX "Home machines", "Garment work", "Owner help", §2 migration table; SERVICES `intent`; acceptance Q07, Q08, Q10, Q12–Q15, U06 · builder
+
