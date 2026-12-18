@@ -24,7 +24,10 @@ export function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: Props) {
-  return seoFor(pathFor((await params).slug));
+  const { slug } = await params;
+  // An unknown slug is a plain 404: stop before the registry lookup, which throws for unregistered paths (F-18 QA-1).
+  if (!productBySlug(slug)) notFound();
+  return seoFor(pathFor(slug));
 }
 
 export default async function MachinePage({ params }: Props) {

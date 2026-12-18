@@ -4,14 +4,14 @@ The single list of work that is blocked on the owner: decisions, accounts, APIs,
 
 **For a new chat:** read this file after `workflow/FEATURES.md`. Never treat a row here as done until the owner's answer is recorded in the row and in `workflow/DECISIONS.md`. Owner working style (2026-12-18): keep building through the features; mock what is blocked; list it here; report "done" only when everything left is in this file.
 
-Last updated: 2026-12-18 (F-17 done; F-18 next).
+Last updated: 2026-12-18 (F-11…F-18 done; everything left below needs the owner).
 
 ## Before the next deploy (order matters)
 
 | # | Needs | Why it blocks | Meanwhile | Ref |
 | --- | --- | --- | --- | --- |
 | P-01 | Owner go-ahead to apply `supabase/migrations/20261218000000_create_enquiry_requests.sql` and `20261218010000_enquiry_requests_named_shop.sql` (in that order) to the live Supabase project | The new request form (F-14) writes to `public.enquiry_requests`. Pushing the code before the table exists makes every live price/video request fail ("We're checking…"). | Local and tests use the API's in-memory store. Nothing is pushed. | D-044, D-046 |
-| P-02 | Owner go-ahead to push to GitHub (auto-deploys Vercel + Render) | All work since F-11 is in local commits only. | Commits stay local. | F-11…F-18 |
+| P-02 | Owner go-ahead to push to GitHub (auto-deploys Vercel + Render) | All work since F-11 is in local commits only. Before the push: full Playwright suite, `npm run verify`, `go test`, and the private release scan kept in the owner's return folder (F-18). | Commits stay local. | F-11…F-18 |
 
 ## Contact and replies
 

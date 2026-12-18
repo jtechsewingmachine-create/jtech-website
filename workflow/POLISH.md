@@ -12,7 +12,6 @@
 - F-08 CR-4: no `/favicon.ico` (app/icon.svg + apple-icon cover modern browsers); add one if old-browser 404s show in logs.
 - F-08 UI: apple-icon.png dot renders black, not logo red; regenerate with `brand/shoot.mjs` when the logo is final.
 - F-08 QA: not covered by automation: real screen readers, real iOS Safari, forced-colors in WebKit, 768px screenshots.
-- F-12 (pre-existing): `/machines/<unknown>` logs "No route registered" from `generateMetadata` → `seoFor` before `notFound()` runs; status is still 404. Return 404 metadata without throwing.
 - F-12: every page is dynamic now (the `lang` cookie is read in the root layout). Fine at current traffic; when Kannada moves to `/kn/` paths (D-045), pages can be static again.
 - F-14: legacy `F-07-api` "503 … Retry" can fail on WebKit under full-suite load (the name is typed before hydration); passes 24/24 alone. Wait for hydration in `fillValid`.
 - F-14 UI: at 1440px there is empty space between the context card and the contact box (the form card sets the row height).
@@ -21,3 +20,4 @@
 - F-16 UI-4: the selected radio card (red border, pink fill) looks like the error state. Choose a neutral or brand-tinted selected style across all forms at once.
 - F-16 UI-6: shop codes with a hyphen can break across lines in Kannada at 320px; use a non-breaking hyphen or nowrap when real codes are known (P-14).
 - F-17 QA-2: drafts use one tab-only slot (D-051). Opening another help task with `resume=1` discards the earlier draft. Consider one slot per scope with a short expiry if visitors lose drafts in practice.
+- F-18 QA-2: `/machines/demo-model-2/` (trailing slash) takes two hops (Next's 308 to remove the slash, then the 301). It ends at the right page; fold into one hop only if search tools flag it.

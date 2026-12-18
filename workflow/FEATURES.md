@@ -24,7 +24,7 @@ Main doc: `dev_ref/wireframe output/jtech-website-handoff.md` (called "Blueprint
 | F-15 | Find a shop: list first, town/PIN search, no-match/another town, Hubballi visit request (map off) | F-14 | flow_visit, flow_remote; D07 | `shops`, `map`, `away`, `visit` | Yes | done 2026-12-18 | Map off (P-13); no listings yet (P-11) |
 | F-16 | Shop introduction (`?shop=`), manual recovery, named-shop recipient behind a switch | F-15 | flow_shop; D06, P01 | `intro`, `partner` | Yes | done 2026-12-18 | Off in production (NAMED_SHOPS, P-14) |
 | F-17 | Household + owner-help routes: home-sewing, traditional, Stylish Stitcher; Get embroidery done (empty directory); Machine help tasks; demo-model redirects | F-14 | flow_house, flow_white, flow_local, flow_other, flow_care, flow_lessons, flow_repair, flow_design, flow_callback | `sew`,`set`,`white`,`local`,`none`,`care`,`lessons`,`repair`,`supply`,`design`,`help` | Yes | done | 2026-12-18 |
-| F-18 | Release evidence: acceptance register run, both languages, widths, private-material scan, return report | F-11..F-17 | Handoff QUALITY-AND-RELEASE, acceptance.csv | — | Yes | todo | |
+| F-18 | Release evidence: acceptance register run, both languages, widths, private-material scan, return report | F-11..F-17 | Handoff QUALITY-AND-RELEASE, acceptance.csv | — | Yes | done | 2026-12-18 |
 
 ## Feature details
 ### F-00 — Project foundation
