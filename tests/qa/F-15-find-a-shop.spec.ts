@@ -125,9 +125,9 @@ test.describe("with verified listings (fixtures)", () => {
   test("list first: active listings only, capability labels, confirm-before-travel, count announced", async ({ page }) => {
     await page.goto("/locations");
     const cards = page.locator(".shop-card");
-    await expect(cards).toHaveCount(3); // the paused listing never appears
+    await expect(cards).toHaveCount(4); // the paused listing never appears
     await expect(page.locator("main")).not.toContainText("Fixture Paused Shop");
-    await expect(page.getByRole("status")).toHaveText("3 confirmed shops");
+    await expect(page.getByRole("status")).toHaveText("4 confirmed shops");
     const demo = cards.filter({ hasText: "Fixture Demo Site" });
     await expect(demo.locator(".cap")).toHaveText(["Embroidery machine price", "Embroidery machine demo", "Training"]);
     await expect(demo).toContainText("Confirm the address and opening time before travelling.");
@@ -159,7 +159,7 @@ test.describe("with verified listings (fixtures)", () => {
 
     await page.fill("#shop-place", "");
     await page.getByRole("button", { name: "Check this area" }).click();
-    await expect(page.locator(".shop-card")).toHaveCount(3);
+    await expect(page.locator(".shop-card")).toHaveCount(4);
   });
 
   test("a home-sewing visitor is led to help, not an embroidery quote", async ({ page }) => {

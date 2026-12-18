@@ -5,6 +5,8 @@
  * the shared PROXY_SECRET and the visitor's IP; the Go API trusts the IP only with a valid secret and
  * rejects direct calls in production, so X-Forwarded-For can't be used to dodge the rate limit.
  */
+import { namedShop, revisionOf } from "@/lib/shops";
+
 export const dynamic = "force-dynamic";
 // Room for a cold start: on Render's free plan the API sleeps when idle and takes ~50s to wake (D-038).
 export const maxDuration = 60;
@@ -25,6 +27,21 @@ function visitorIp(req: Request): string {
   return req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "";
 }
 
+/** "ok <code>@<revision>" when the named shop can receive the request now, else "changed"; null when not a named shop. */
+async function recipientCheck(body: string): Promise<string | null> {
+  let r: unknown;
+  try {
+    r = (JSON.parse(body) as { recipient?: unknown })?.recipient;
+  } catch {
+    return null; // the API answers malformed JSON itself
+  }
+  const rec = r as { type?: unknown; id?: unknown; revision?: unknown } | null;
+  if (!rec || rec.type !== "named_shop") return null;
+  if (typeof rec.id !== "string" || typeof rec.revision !== "number") return "changed";
+  const shop = await namedShop(rec.id);
+  return shop && revisionOf(shop) === rec.revision ? `ok ${shop.code}@${revisionOf(shop)}` : "changed";
+}
+
 export async function POST(req: Request) {
   const api = process.env.API_ORIGIN;
   if (!api) {
@@ -43,6 +60,10 @@ export async function POST(req: Request) {
   const idempotencyKey = req.headers.get("idempotency-key");
   if (idempotencyKey !== null) headers["Idempotency-Key"] = idempotencyKey.slice(0, 200);
   if (process.env.PROXY_SECRET) headers["X-Proxy-Secret"] = process.env.PROXY_SECRET;
+  // F-16: a named shop is checked against the shop directory now, at every send. The API applies the verdict
+  // only after it has looked up the key, so a resend still gets its receipt if the shop was paused since.
+  const check = await recipientCheck(body);
+  if (check) headers["X-Recipient-Check"] = check;
 
   try {
     const res = await fetch(`${api.replace(/\/$/, "")}/api/enquiries`, {

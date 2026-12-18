@@ -1064,6 +1064,11 @@ main:has(> .how:last-child) + .site-footer {
   font-size: 1.15rem;
 }
 
+/* A plain notice in the summary gets the same breathing room as the list (F-16 UI-5) */
+.error-summary > p {
+  margin: 0.5rem 0 0.75rem;
+}
+
 .error-summary ul {
   margin: 0 0 0.75rem;
   padding-left: 1.25rem;
@@ -2687,4 +2692,79 @@ main:has(> .how:last-child) + .site-footer {
   border-left: 4px solid var(--border-strong);
   border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
   background: var(--surface);
+}
+
+/* ---- Shop introduction prompt (F-16) ------------------------------------ */
+.shop-intro {
+  padding-top: 1rem;
+}
+
+.shop-intro__box {
+  display: grid;
+  gap: 0.5rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--gold);
+  border-radius: var(--radius-sm);
+  background: var(--card);
+  box-shadow: var(--shadow);
+}
+
+.shop-intro__box h2 {
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+.shop-intro__box h2:focus {
+  outline: none;
+}
+
+.shop-intro__box p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.shop-intro__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 0.25rem;
+}
+
+/* Named-shop permission (F-16): never pre-ticked, always beside what is shared and why. */
+.req-share {
+  display: grid;
+  gap: 0.4rem;
+  margin-top: 0.75rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+
+.req-share__title {
+  margin: 0;
+  font-weight: 700;
+}
+
+.req-share__check {
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-start;
+  min-height: 44px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.req-share__check input {
+  flex: none;
+  width: 1.375rem;
+  height: 1.375rem;
+  margin-top: 0.1rem;
+  accent-color: var(--red);
+}
+
+.field__hint--note {
+  color: var(--fg);
+  font-weight: 600;
 }

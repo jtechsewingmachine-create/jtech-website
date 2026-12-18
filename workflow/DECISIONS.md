@@ -177,3 +177,22 @@ Format: `## D-001 — <title>` · Date · Feature · Decision · Reason · Docs 
 
 Sources: handoff UX "List, map and no match", SERVICES §2–3, acceptance Q04, Q05, M01, M03. Supersedes D-028 (fictional locations) · builder
 
+## D-054 — Shop introduction and named-shop requests: tab-only memory, independent recipient, server-checked permission behind NAMED_SHOPS
+2026-12-18 · F-16 ·
+- **Shop links:** `?shop=CODE` on the home and embroidery pages is checked on the server against the shop directory before any name is shown. An unknown, paused or retired code reads "We couldn't find this shop code", so an old QR never names a new business. "Continue without a shop" is always there.
+- **Confirming a shop:** "Yes, remember this shop" keeps `{code, name}` in this tab only (sessionStorage `jt-intro`), until a retention policy is agreed (handoff D06). The confirmed shop fills "Shop that helped you" as `qr_confirmed`. Any edit makes it `manual`. Clearing it forgets it. A receipt, Cancel or Home clears it (shared phone). The code leaves the address by a history replace.
+- **Introducer vs recipient:** independent (D06). A scan never makes a shop the recipient.
+- **Named-shop requests:** only when `NAMED_SHOPS=on` (web and API), only for price requests, and only from a shop's own "Ask this shop for a price" (`&recipient=CODE`, checked on the server).
+  - "Who should reply?" offers Jtech directly or Jtech and that shop.
+  - A permission box (never pre-ticked) says what is shared (mobile number, town, this request) and why.
+  - Switching recipient clears it.
+  - The payload carries `recipient {named_shop, id, revision}` and `shopShare {granted, shopId, revision, purpose: price, noticeVersion}`.
+- **Server checks:**
+  - At every send, the web proxy checks the shop against the directory and passes `X-Recipient-Check` (a browser-set value is replaced).
+  - The API applies the check only after the resend lookup, so a committed request keeps its receipt. A paused or changed shop gives 409 `recipient_changed`; the page keeps the details, removes the shop option and offers Jtech (S03).
+  - Missing or mismatched permission gives 422 `shopShare` (S02).
+- **Storage:** a new migration adds the recipient shop, its revision, the notice version and the grant time, with constraints. It is not applied (P-01).
+- **Not built:** partner-side views, notifications to shops, and S04/S05/S08/S09 (staff and partner operations). They need owner decisions and accounts (P-14).
+
+Sources: handoff UX "Shop-originated entry", SERVICES §2–4, decisions D06/P01, acceptance S01, S02, S03, S06, S07, S10 · builder
+

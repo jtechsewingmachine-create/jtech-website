@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { seoFor } from "@/lib/seo";
 import { getMessages } from "@/lib/i18n";
+import { ShopIntro } from "@/components/ShopIntro";
 import { Img } from "@/components/Img";
 import { StitchArt } from "@/components/StitchArt";
 import { FocusOnHash } from "@/components/FocusOnHash";
@@ -14,13 +15,18 @@ export const metadata = seoFor(PATH);
  * Home (handoff screen `home`): two recognisable machine choices, two task rows, an assisted choice at
  * #choosing-help (kept from the old site), and how asking works. No rotating banners, no price.
  */
-export default async function Home() {
+type Props = { searchParams: Promise<{ shop?: string | string[] }> };
+
+export default async function Home({ searchParams }: Props) {
+  const { shop } = await searchParams;
   const { t } = await getMessages();
   const h = t.home;
   const tag = t.tags;
 
   return (
     <>
+      {/* A shop's QR or link (`?shop=CODE`, F-16): asks "Did this shop help you?"; nothing else changes. */}
+      <ShopIntro code={shop} />
       <section className="home-hero" aria-labelledby="home-title">
         <div className="container home-hero__inner">
           <div className="home-hero__intro">

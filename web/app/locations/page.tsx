@@ -2,7 +2,7 @@ import Link from "next/link";
 import { seoFor } from "@/lib/seo";
 import { getMessages } from "@/lib/i18n";
 import type { Messages } from "@/lib/messages";
-import { CAPABILITIES, isCapability, lookupShops, type Capability, type Listing } from "@/lib/shops";
+import { CAPABILITIES, isCapability, isVisitSite, lookupShops, namedShopsOn, type Capability, type Listing } from "@/lib/shops";
 import { FocusOnHash } from "@/components/FocusOnHash";
 import { ArrowRight, Pin } from "@/components/Icons";
 
@@ -130,7 +130,7 @@ function Results({ t, result, need }: { t: T; result: Awaited<ReturnType<typeof 
       return (
         <>
           <p className="shop-status" role="status">
-            {t.searched.replace("{place}", result.place)}
+            {t.searched.replace("{place}", () => result.place)}
           </p>
           <div className="shop-state">
             <h3>{result.inTown ? t.noneNeedTitle : t.noneTitle}</h3>
@@ -139,8 +139,8 @@ function Results({ t, result, need }: { t: T; result: Awaited<ReturnType<typeof 
               <p>
                 <Link href={`/locations?place=${encodeURIComponent(result.query)}#results`} className="req-link">
                   {(result.inTown === 1 ? t.seeOneHere : t.seeAllHere)
-                    .replace("{n}", String(result.inTown))
-                    .replace("{place}", result.place)}
+                    .replace("{n}", () => String(result.inTown))
+                    .replace("{place}", () => result.place)}
                 </Link>
               </p>
             )}
@@ -170,15 +170,15 @@ function Results({ t, result, need }: { t: T; result: Awaited<ReturnType<typeof 
           </div>
         );
       }
-      const count = listings.length === 1 ? t.countOne : t.countMany.replace("{n}", String(listings.length));
+      const count = listings.length === 1 ? t.countOne : t.countMany.replace("{n}", () => String(listings.length));
       return (
         <>
           <p className="shop-status" role="status">
-            {place ? `${t.searched.replace("{place}", place)} · ${count}` : count}
+            {place ? `${t.searched.replace("{place}", () => place)} · ${count}` : count}
           </p>
           <ul className="shop-list" role="list">
             {listings.map((l) => (
-              <ShopCard key={l.code} t={t} l={l} need={need} />
+              <ShopCard key={l.code} t={t} l={l} need={need} named={namedShopsOn()} />
             ))}
           </ul>
           <aside className="shop-direct" aria-labelledby="shop-direct-title">
@@ -219,10 +219,18 @@ function DirectLinks({ t, need, place, primary }: { t: T; need: Capability | nul
   return <>{videoFirst ? [video, price] : [price, video]}</>;
 }
 
-function ShopCard({ t, l, need }: { t: T; l: Listing; need: Capability | null }) {
+function ShopCard({ t, l, need, named }: { t: T; l: Listing; need: Capability | null; named: boolean }) {
   const actions: { key: string; cap: Capability; href: string; label: string }[] = [];
+  // F-16 (NAMED_SHOPS on): a shop that agreed to receive named requests can reply itself, with the buyer's permission.
+  if (named && l.named && l.capabilities.includes("price"))
+    actions.push({
+      key: "shop-price",
+      cap: "price",
+      href: `${withPlace(PRICE, l.town)}&recipient=${encodeURIComponent(l.code)}`,
+      label: t.askShopPrice,
+    });
   if (l.capabilities.includes("price")) actions.push({ key: "price", cap: "price", href: withPlace(PRICE, l.town), label: t.askPrice });
-  if (l.visit && l.capabilities.includes("demo"))
+  if (isVisitSite(l))
     actions.push({ key: "visit", cap: "demo", href: `/enquiry?intent=visit&product=embroidery&site=${encodeURIComponent(l.code)}`, label: t.askVisit });
   const helpCaps = l.capabilities.filter((c) => HELP_CAPS.includes(c));
   if (helpCaps.length) {
@@ -249,7 +257,7 @@ function ShopCard({ t, l, need }: { t: T; l: Listing; need: Capability | null })
         ))}
       </ul>
       <p className="shop-card__note">{t.confirm}</p>
-      <p className="shop-card__checked">{t.checked.replace("{date}", l.checked)}</p>
+      <p className="shop-card__checked">{t.checked.replace("{date}", () => l.checked)}</p>
       <div className="shop-card__actions">
         {actions.map((a, i) => (
           <Link key={a.key} href={a.href} className={i === 0 ? "btn btn--primary" : "btn btn--outline"}>

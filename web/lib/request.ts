@@ -17,9 +17,30 @@ export interface Draft {
   phone: string;
   reply: Reply | "";
   shop: string; // "Shop that helped you", optional free text
+  /** "qr_confirmed" while the shop text is exactly what a confirmed scan filled in; any edit makes it "manual". */
+  introSource: "qr_confirmed" | "manual";
+  /** "Who should reply?" (F-16): only offered with a named shop; "jtech" otherwise. */
+  to: "jtech" | "shop";
+  /** The buyer's explicit permission to share with the named shop. Never pre-ticked. */
+  share: boolean;
+  /** CR-2: the shop ("CODE@revision") that "to" and "share" refer to, so a stored tick never moves to another shop. */
+  shareFor: string;
 }
 
-export type Field = "place" | "phone" | "reply" | "shop";
+export const EMPTY_DRAFT: Draft = { place: "", phone: "", reply: "", shop: "", introSource: "manual", to: "jtech", share: false, shareFor: "" };
+
+/** A named shop the visitor chose from the list (F-16), as the server confirmed it for this page. */
+export interface ShopChoice {
+  code: string;
+  name: string;
+  town: string;
+  revision: number;
+}
+
+/** The key a stored "who should reply" choice is bound to (CR-2). */
+export const shareKey = (c: ShopChoice) => `${c.code}@${c.revision}`;
+
+export type Field = "place" | "phone" | "reply" | "shop" | "share";
 export type FieldErrors = Partial<Record<Field, "required" | "format">>;
 
 export const NOTICE_VERSION: Record<Locale, string> = { en: "response-en-v1", kn: "response-kn-v1" };
@@ -63,7 +84,7 @@ export function normaliseMobile(raw: string): string | null {
 /** For the review screen: the number as the owner will recognise it. Never put it in a URL. */
 export const formatMobile = (m: string) => `${m.slice(0, 5)} ${m.slice(5)}`;
 
-export function validateDraft(d: Draft): FieldErrors {
+export function validateDraft(d: Draft, shopChoice?: ShopChoice): FieldErrors {
   const e: FieldErrors = {};
   const place = parsePlace(d.place);
   if (typeof place === "string") e.place = place;
@@ -73,13 +94,16 @@ export function validateDraft(d: Draft): FieldErrors {
   const shop = collapse(d.shop);
   // Control characters only (Cc), as Go's unicode.IsControl; format characters such as ZWJ are allowed (CR-5).
   if (shop && (runes(shop) > INTRO_MAX || /\p{Cc}/u.test(shop))) e.shop = "format";
+  if (shopChoice && d.to === "shop" && !d.share) e.share = "required";
   return e;
 }
 
 /** The exact body the API receives. Built once per reviewed draft and resent unchanged on a replay. */
-export function buildPayload(intent: SalesIntent, locale: Locale, d: Draft) {
+export function buildPayload(intent: SalesIntent, locale: Locale, d: Draft, shopChoice?: ShopChoice) {
   const place = parsePlace(d.place) as { town?: string; pin?: string };
   const shop = collapse(d.shop);
+  // The introducer and the recipient are independent (handoff D06): a scanned shop never becomes the recipient.
+  const named = shopChoice && intent === "price" && d.to === "shop" && d.share;
   return {
     intent,
     productId: "embroidery",
@@ -87,9 +111,22 @@ export function buildPayload(intent: SalesIntent, locale: Locale, d: Draft) {
     place,
     phone: normaliseMobile(d.phone) ?? "",
     reply: d.reply,
-    recipient: { type: "jtech" },
-    ...(shop ? { introduction: { source: "manual", nameOrCode: shop } } : {}),
+    recipient: named
+      ? { type: "named_shop", id: shopChoice.code, revision: shopChoice.revision }
+      : ({ type: "jtech" } as { type: string; id?: string; revision?: number }),
+    ...(shop ? { introduction: { source: d.introSource, nameOrCode: shop } } : {}),
     noticeVersion: NOTICE_VERSION[locale],
+    ...(named
+      ? {
+          shopShare: {
+            granted: true,
+            shopId: shopChoice.code,
+            revision: shopChoice.revision,
+            purpose: "price",
+            noticeVersion: NOTICE_VERSION[locale],
+          },
+        }
+      : {}),
   };
 }
 
@@ -105,11 +142,12 @@ export type SendResult =
   | { kind: "sent"; receipt: Receipt }
   | { kind: "invalid"; errors: FieldErrors; other: boolean } // nothing was saved
   | { kind: "conflict" } // this key was used for different details: a new review is needed
+  | { kind: "changed" } // the named shop was paused or changed: nothing shared; choose again (S03)
   | { kind: "throttled" }
   | { kind: "failed" } // refused before anything was stored (400, 403, 413, 415): nothing was saved
   | { kind: "unknown" }; // may or may not have arrived: resend the same attempt before anything else
 
-const FIELD_FROM_API: Record<string, Field> = { place: "place", phone: "phone", reply: "reply", introduction: "shop" };
+const FIELD_FROM_API: Record<string, Field> = { place: "place", phone: "phone", reply: "reply", introduction: "shop", shopShare: "share" };
 
 /**
  * One attempt. The same key + the same body is safe to repeat: the API returns the stored receipt
@@ -132,7 +170,7 @@ export async function sendRequest(key: string, payload: Payload, website = ""): 
   if ((res.status === 200 || res.status === 201) && body && typeof body.reference === "string") {
     return { kind: "sent", receipt: { reference: body.reference, recipient: String(body.recipient), reply: body.reply as Reply } };
   }
-  if (res.status === 409) return { kind: "conflict" };
+  if (res.status === 409) return body?.error === "recipient_changed" ? { kind: "changed" } : { kind: "conflict" };
   if (res.status === 429) return { kind: "throttled" };
   if (res.status === 422 && body && typeof body.errors === "object" && body.errors) {
     const errors: FieldErrors = {};
@@ -189,7 +227,16 @@ export function loadStored(intent: SalesIntent): Stored | null {
   if (!raw || raw.intent !== intent) return null;
   const d = obj(raw.draft) ?? {};
   const reply = d.reply === "call" || d.reply === "wa" ? d.reply : "";
-  const draft: Draft = { place: str(d.place), phone: str(d.phone), reply, shop: str(d.shop) };
+  const draft: Draft = {
+    place: str(d.place),
+    phone: str(d.phone),
+    reply,
+    shop: str(d.shop),
+    introSource: d.introSource === "qr_confirmed" ? "qr_confirmed" : "manual",
+    to: d.to === "shop" ? "shop" : "jtech",
+    share: d.share === true,
+    shareFor: str(d.shareFor),
+  };
 
   const a = obj(raw.attempt);
   const p = a && obj(a.payload);
@@ -203,7 +250,7 @@ export function loadStored(intent: SalesIntent): Stored | null {
     r && typeof r.reference === "string" ? { reference: r.reference, recipient: str(r.recipient), reply: (r.reply === "wa" ? "wa" : "call") as Reply } : undefined;
 
   const step = raw.step;
-  if (step === "sent") return receipt ? { intent, step, draft: { place: "", phone: "", reply: "", shop: "" }, receipt } : null;
+  if (step === "sent") return receipt ? { intent, step, draft: EMPTY_DRAFT, receipt } : null;
   if ((step === "pending" || step === "review") && attempt) return { intent, step, draft, attempt };
   return { intent, step: "edit", draft };
 }
@@ -216,3 +263,34 @@ export function saveStored(s: Stored | null) {
     // Storage blocked: the form still works; only resume after a language switch is lost.
   }
 }
+
+/**
+ * The shop a visitor confirmed after scanning its code ("Did this shop help you?"). This tab only, until a
+ * retention policy is agreed (handoff D06); cleared on cancel, after a receipt, or when the visitor removes it.
+ */
+export const INTRO_KEY = "jt-intro";
+export interface Intro {
+  code: string;
+  name: string;
+}
+
+export function loadIntro(): Intro | null {
+  try {
+    const v = obj(JSON.parse(sessionStorage.getItem(INTRO_KEY) ?? "null"));
+    return v && typeof v.code === "string" && typeof v.name === "string" ? { code: v.code, name: v.name } : null;
+  } catch {
+    return null;
+  }
+}
+
+export function saveIntro(i: Intro | null) {
+  try {
+    if (i) sessionStorage.setItem(INTRO_KEY, JSON.stringify(i));
+    else sessionStorage.removeItem(INTRO_KEY);
+  } catch {
+    // Storage blocked: the visitor can still type the shop's name or code (S07).
+  }
+}
+
+/** How a confirmed intro reads in "Shop that helped you". */
+export const introText = (i: Intro) => `${i.name} (${i.code})`.slice(0, 55);

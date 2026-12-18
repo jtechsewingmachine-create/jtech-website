@@ -18,3 +18,5 @@
 - F-14 UI: at 1440px there is empty space between the context card and the contact box (the form card sets the row height).
 - F-15 CR-2: on /locations, help actions (home, repair, supplies, training) go to the legacy support enquiry and drop the typed town. F-17 moves help to v2: carry `&place=` then.
 - F-15: the visitor's Kannada town is matched through a short alias list in `web/lib/shops.ts`. Real listings should carry their Kannada names (P-11).
+- F-16 UI-4: the selected radio card (red border, pink fill) looks like the error state. Choose a neutral or brand-tinted selected style across all forms at once.
+- F-16 UI-6: shop codes with a hyphen can break across lines in Kannada at 320px; use a non-breaking hyphen or nowrap when real codes are known (P-14).

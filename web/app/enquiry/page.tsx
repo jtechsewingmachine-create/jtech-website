@@ -9,7 +9,8 @@ import { EnglishOnly } from "@/components/EnglishOnly";
 import { RequestComposer } from "@/components/RequestComposer";
 import { ContactFallback } from "@/components/ContactFallback";
 import { site } from "@/lib/site.config";
-import { visitSite, type Listing } from "@/lib/shops";
+import { namedShop, revisionOf, visitSite, type Listing } from "@/lib/shops";
+import type { ShopChoice } from "@/lib/request";
 
 const PATH = "/enquiry";
 
@@ -22,6 +23,7 @@ type Props = {
     product?: string | string[];
     place?: string | string[];
     site?: string | string[];
+    recipient?: string | string[];
   }>;
 };
 
@@ -41,6 +43,13 @@ export default async function EnquiryPage({ searchParams }: Props) {
   if (first(q.product) === "embroidery" && isSalesIntent(rawIntent)) {
     // A town carried from the shop search (Q05). Only a plausible length; the form validates it like any typing.
     const place = first(q.place).trim().slice(0, 55);
+    if (rawIntent === "price") {
+      // F-16: a named shop chosen from the list, re-checked here (and again at every send by the proxy).
+      const named = await namedShop(first(q.recipient).slice(0, 24).toUpperCase()); // same public code in any case, like ?shop=
+      const choice = named ? { code: named.code, name: named.name, town: named.town, revision: revisionOf(named) } : undefined;
+      // UI-1: a shop link that no longer works says so, without naming anything from the URL.
+      return <RequestPage intent="price" place={place} shopChoice={choice} shopOff={!choice && first(q.recipient) !== ""} />;
+    }
     if (rawIntent !== "visit") return <RequestPage intent={rawIntent} place={place} />;
     // Visits only for a verified visit site; otherwise say so and offer a video demo (handoff "Demo").
     const visit = await visitSite(first(q.site).slice(0, 40));
@@ -91,11 +100,15 @@ async function RequestPage({
   place = "",
   site: where,
   visitOff,
+  shopOff,
+  shopChoice,
 }: {
   intent: SalesIntent;
   place?: string;
   site?: Listing;
   visitOff?: boolean;
+  shopOff?: boolean;
+  shopChoice?: ShopChoice;
 }) {
   const { locale, t } = await getMessages();
   const r = t.req;
@@ -123,6 +136,11 @@ async function RequestPage({
               {r.visitOff}
             </p>
           )}
+          {shopOff && (
+            <p className="req-note" role="note">
+              {r.shopOff}
+            </p>
+          )}
           <dl className="req-context">
             <div>
               <dt>{r.about}</dt>
@@ -131,9 +149,10 @@ async function RequestPage({
                 <span className="req-context__sub">{t.emb.id}</span>
               </dd>
             </div>
-            <div>
+            {/* A shop choice gets its own full row so the longer text doesn't leave the row ragged (UI-3). */}
+            <div className={shopChoice ? "req-context__wide" : undefined}>
               <dt>{r.replyBy}</dt>
-              <dd>{r.jtech}</dd>
+              <dd>{shopChoice ? r.replyEither.replace("{shop}", () => shopChoice.name) : r.jtech}</dd>
             </div>
             {/* Last, so on phones it takes its own full row under About / Who will reply (UI-4). */}
             {where && (
@@ -151,6 +170,7 @@ async function RequestPage({
           machine={t.emb.title}
           where={where ? whereText(where) : undefined}
           initialPlace={place}
+          shopChoice={shopChoice}
         />
         {/* After the form on phones; under the intro on desktop (grid placement in globals.css). */}
         <ContactFallback t={r.contact} {...site.contact} />

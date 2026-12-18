@@ -23,6 +23,9 @@ type server struct {
 	limiter  *rateLimiter
 	// visitEnabled turns on Hubballi visit requests (VISIT_REQUESTS=on). Off until a staffed demo site is verified.
 	visitEnabled bool
+	// namedShops lets a buyer send a price request to J-Tech and one named shop (NAMED_SHOPS=on). Off until
+	// partner agreements and the sharing notice are approved (F-16, PENDING).
+	namedShops bool
 	// proxySecret is shared with the Next route handler (web/app/api/enquiries/route.ts). When set, every
 	// request must carry it, and only then is X-Client-IP trusted. Empty = local development.
 	proxySecret string
@@ -147,6 +150,7 @@ func main() {
 		store:        st,
 		requests:     rs,
 		visitEnabled: os.Getenv("VISIT_REQUESTS") == "on",
+		namedShops:   os.Getenv("NAMED_SHOPS") == "on",
 		limiter:      newRateLimiter(envInt("RATE_LIMIT", 5), 10*time.Minute),
 		proxySecret:  os.Getenv("PROXY_SECRET"),
 	}

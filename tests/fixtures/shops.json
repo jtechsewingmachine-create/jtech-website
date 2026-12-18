@@ -5,10 +5,18 @@
       "code": "TST-HUB",
       "name": "Fixture Demo Site",
       "town": "Hubballi",
-      "aliases": ["Hubli"],
-      "pins": ["580020"],
+      "aliases": [
+        "Hubli"
+      ],
+      "pins": [
+        "580020"
+      ],
       "area": "Test Road",
-      "capabilities": ["price", "demo", "training"],
+      "capabilities": [
+        "price",
+        "demo",
+        "training"
+      ],
       "visit": true,
       "checked": "2026-12-01",
       "active": true
@@ -17,9 +25,16 @@
       "code": "TST-SEW",
       "name": "Fixture Sewing Stockist",
       "town": "Hubballi",
-      "aliases": ["Hubli"],
-      "pins": ["580020"],
-      "capabilities": ["home", "supplies"],
+      "aliases": [
+        "Hubli"
+      ],
+      "pins": [
+        "580020"
+      ],
+      "capabilities": [
+        "home",
+        "supplies"
+      ],
       "checked": "2026-12-01",
       "active": true
     },
@@ -27,8 +42,32 @@
       "code": "TST-REP",
       "name": "Fixture Repair Point",
       "town": "Dharwad",
-      "pins": ["580001"],
-      "capabilities": ["repair"],
+      "pins": [
+        "580001"
+      ],
+      "capabilities": [
+        "repair"
+      ],
+      "checked": "2026-12-01",
+      "active": true
+    },
+    {
+      "code": "TST-DHW",
+      "name": "Fixture Partner Shop",
+      "town": "Dharwad",
+      "aliases": [
+        "Dharwar"
+      ],
+      "pins": [
+        "580008"
+      ],
+      "area": "Market Road",
+      "capabilities": [
+        "price",
+        "home"
+      ],
+      "named": true,
+      "revision": 2,
       "checked": "2026-12-01",
       "active": true
     },
@@ -36,12 +75,20 @@
       "code": "TST-PAUSED",
       "name": "Fixture Paused Shop",
       "town": "Gadag",
-      "pins": ["582101"],
-      "capabilities": ["price", "demo"],
+      "pins": [
+        "582101"
+      ],
+      "capabilities": [
+        "price",
+        "demo"
+      ],
       "visit": true,
       "checked": "2026-12-01",
-      "active": false
+      "active": false,
+      "named": true
     }
   ],
-  "failTowns": ["Failtown"]
+  "failTowns": [
+    "Failtown"
+  ]
 }

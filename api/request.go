@@ -1,11 +1,13 @@
 package main
 
 import (
+	"bytes"
 	"crypto/rand"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
 	"regexp"
+	"strconv"
 	"strings"
 	"unicode"
 	"unicode/utf8"
@@ -76,13 +78,32 @@ type Place struct {
 	PIN  string `json:"pin,omitempty"`
 }
 
-// Recipient: only "jtech" is accepted today. The named-shop fields parse so such a request gets a clear
-// recipient:unavailable instead of a generic error; they are never used while named shops are off (F-16).
+// Recipient: "jtech", or one "named_shop" (F-16) when NAMED_SHOPS=on. A named shop is accepted only when the
+// web proxy has just checked it against the shop directory (X-Recipient-Check) and the buyer's permission
+// names that same shop and revision. Off, a named shop gets recipient:unavailable.
 type Recipient struct {
 	Type           string `json:"type"`
 	ID             string `json:"id,omitempty"`
 	Revision       int    `json:"revision,omitempty"`
 	SelectionToken string `json:"selectionToken,omitempty"`
+}
+
+// ShopShare is the buyer's explicit permission for J-Tech to share this request with one named shop
+// (handoff SERVICES §3 `shopShare`): tied to the shop, its revision, the purpose and the notice they read.
+type ShopShare struct {
+	Granted       bool   `json:"granted"`
+	ShopID        string `json:"shopId"`
+	Revision      int    `json:"revision"`
+	Purpose       string `json:"purpose"`
+	NoticeVersion string `json:"noticeVersion"`
+}
+
+// validateOpts carries the server switches and the proxy's directory check into validation.
+type validateOpts struct {
+	visitEnabled bool
+	namedShops   bool
+	// recipientCheck is the trusted proxy's verdict for a named shop: "ok <id>@<revision>" or "changed".
+	recipientCheck string
 }
 
 type Introduction struct {
@@ -92,20 +113,25 @@ type Introduction struct {
 
 // CleanRequest is the validated, normalised request: what is stored and what the fingerprint covers.
 type CleanRequest struct {
-	Intent      string  `json:"intent"`
-	ProductID   *string `json:"product_id"`
-	Variant     *string `json:"variant"`
-	Locale      string  `json:"locale"`
-	PlaceTown   *string `json:"place_town"`
-	PlacePIN    *string `json:"place_pin"`
-	Phone       string  `json:"phone"`
-	Reply       string  `json:"reply"`
-	Recipient   string  `json:"recipient_type"`
-	IntroSource *string `json:"introduction_source"`
-	IntroText   *string `json:"introduction_text"`
-	Topic       *string `json:"help_topic"`
-	Note        *string `json:"note"`
-	NoticeVer   string  `json:"notice_version"`
+	Intent    string  `json:"intent"`
+	ProductID *string `json:"product_id"`
+	Variant   *string `json:"variant"`
+	Locale    string  `json:"locale"`
+	PlaceTown *string `json:"place_town"`
+	PlacePIN  *string `json:"place_pin"`
+	Phone     string  `json:"phone"`
+	Reply     string  `json:"reply"`
+	Recipient string  `json:"recipient_type"`
+	// Named-shop requests only (F-16); omitted otherwise, so a direct request's row is unchanged.
+	RecipientShop    *string `json:"recipient_shop_id,omitempty"`
+	RecipientShopRev *int    `json:"recipient_shop_revision,omitempty"`
+	ShareNotice      *string `json:"share_notice_version,omitempty"`
+	ShareGrantedAt   *string `json:"share_granted_at,omitempty"`
+	IntroSource      *string `json:"introduction_source"`
+	IntroText        *string `json:"introduction_text"`
+	Topic            *string `json:"help_topic"`
+	Note             *string `json:"note"`
+	NoticeVer        string  `json:"notice_version"`
 }
 
 // Receipt is everything a guest ever gets back: no phone, place or other request details.
@@ -172,7 +198,8 @@ func validTown(s string) bool {
 	return true
 }
 
-func validateRequest(req RequestV2, visitEnabled bool) (CleanRequest, map[string]string) {
+func validateRequest(req RequestV2, o validateOpts) (CleanRequest, map[string]string) {
+	visitEnabled := o.visitEnabled
 	errs := map[string]string{}
 	c := CleanRequest{}
 
@@ -242,7 +269,7 @@ func validateRequest(req RequestV2, visitEnabled bool) (CleanRequest, map[string
 	switch req.Recipient.Type {
 	case "jtech":
 	case "named_shop":
-		errs["recipient"] = "unavailable" // F-16, behind a switch; never accepted while off
+		validateNamedShop(req, o, errs, &c)
 	default:
 		errs["recipient"] = "invalid"
 	}
@@ -288,6 +315,46 @@ func validateRequest(req RequestV2, visitEnabled bool) (CleanRequest, map[string
 	}
 	return c, nil
 }
+
+// validateNamedShop: switch on, a price request, the shop just confirmed by the proxy at this revision, and
+// a permission that names the same shop, revision, purpose and notice. Anything else shares nothing.
+func validateNamedShop(req RequestV2, o validateOpts, errs map[string]string, c *CleanRequest) {
+	r := req.Recipient
+	switch {
+	case !o.namedShops:
+		errs["recipient"] = "unavailable" // behind NAMED_SHOPS; never accepted while off
+		return
+	case req.Intent != "price":
+		errs["recipient"] = "unavailable" // video and visit requests go to J-Tech (handoff SERVICES §3)
+		return
+	case !shopCodePattern.MatchString(r.ID) || r.Revision < 1:
+		errs["recipient"] = "invalid"
+		return
+	case o.recipientCheck != "ok "+r.ID+"@"+strconv.Itoa(r.Revision):
+		errs["recipient"] = "changed" // paused, retired, edited or unknown: the handler answers 409
+		return
+	}
+	var share ShopShare
+	if req.ShopShare == nil {
+		errs["shopShare"] = "required"
+		return
+	}
+	dec := json.NewDecoder(bytes.NewReader(*req.ShopShare))
+	dec.DisallowUnknownFields()
+	if err := dec.Decode(&share); err != nil {
+		errs["shopShare"] = "invalid"
+		return
+	}
+	if !share.Granted || share.ShopID != r.ID || share.Revision != r.Revision || share.Purpose != "price" || share.NoticeVersion != req.NoticeVer {
+		errs["shopShare"] = "required" // missing, or given for another shop, revision, purpose or notice
+		return
+	}
+	rev := r.Revision
+	c.RecipientShop, c.RecipientShopRev, c.ShareNotice = strPtr(r.ID), &rev, strPtr(share.NoticeVersion)
+}
+
+// shopCodePattern: a stable public shop code (handoff SERVICES §2), e.g. "DH01" or "TST-HUB".
+var shopCodePattern = regexp.MustCompile(`^[A-Z0-9][A-Z0-9-]{1,23}$`)
 
 func validIdemKey(k string) bool {
 	return len(k) >= idemKeyMin && len(k) <= idemKeyMax && idemKeyPattern.MatchString(k)

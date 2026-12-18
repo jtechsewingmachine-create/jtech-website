@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { seoFor, breadcrumbJsonLd } from "@/lib/seo";
 import { getMessages } from "@/lib/i18n";
+import { ShopIntro } from "@/components/ShopIntro";
 import { StitchArt } from "@/components/StitchArt";
 import { FocusOnHash } from "@/components/FocusOnHash";
 import { ArrowRight, Check, Doc, Store, Video } from "@/components/Icons";
@@ -17,7 +18,10 @@ export const metadata = seoFor(PATH);
  * a video demo. The Hubballi visit and the local-shop link appear only when the shop directory has a verified
  * visit site or price shop (F-15); until then the visit card says it is not open and Jtech replies directly.
  */
-export default async function EmbroideryMachinePage() {
+type Props = { searchParams: Promise<{ shop?: string | string[] }> };
+
+export default async function EmbroideryMachinePage({ searchParams }: Props) {
+  const { shop } = await searchParams;
   const { t } = await getMessages();
   const e = t.emb;
   const [visit, priceShops] = await Promise.all([firstVisitSite(), lookupShops("", "price")]);
@@ -25,6 +29,8 @@ export default async function EmbroideryMachinePage() {
 
   return (
     <>
+      {/* A shop's QR or link (`?shop=CODE`, F-16): asks "Did this shop help you?"; nothing else changes. */}
+      <ShopIntro code={shop} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd(PATH)) }} />
 
       <nav aria-label="Breadcrumb" className="container breadcrumb">
@@ -118,7 +124,7 @@ export default async function EmbroideryMachinePage() {
                 <span className="option-card__icon">
                   <Store />
                 </span>
-                <h3>{e.visit.titleAt.replace("{town}", visit.town)}</h3>
+                <h3>{e.visit.titleAt.replace("{town}", () => visit.town)}</h3>
                 <p>{e.visit.openText}</p>
                 <Link
                   href={`/enquiry?intent=visit&product=embroidery&site=${encodeURIComponent(visit.code)}`}

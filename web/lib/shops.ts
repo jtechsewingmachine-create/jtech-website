@@ -37,6 +37,47 @@ export interface Listing {
   /** Date of the last verification check (YYYY-MM-DD). */
   checked: string;
   active: boolean;
+  /** Bumped whenever the public name, capabilities or sharing terms change: a buyer's permission names it. */
+  revision?: number;
+  /** Has agreed to receive named price requests with the buyer's permission (F-16, behind NAMED_SHOPS). */
+  named?: boolean;
+}
+
+export const revisionOf = (l: Listing) => (Number.isInteger(l.revision) && l.revision! >= 1 ? l.revision! : 1);
+
+/**
+ * Named-shop requests (F-16): off unless NAMED_SHOPS=on on the server, and until partner agreements and the
+ * sharing notice are approved (PENDING P-14). The Go API has its own switch with the same name.
+ */
+export const namedShopsOn = () => process.env.NAMED_SHOPS === "on";
+
+/** A shop that can receive a named price request now. Any failure means "no". */
+export async function namedShop(code: string): Promise<Listing | null> {
+  if (!namedShopsOn() || !SHOP_CODE.test(code)) return null;
+  try {
+    const { listings } = await loadSource();
+    return listings.find((l) => l.code === code && l.active && l.named === true && l.capabilities.includes("price")) ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/** Shape of a public shop code, as the API checks it. */
+export const SHOP_CODE = /^[A-Z0-9][A-Z0-9-]{1,23}$/;
+
+/**
+ * A scanned or typed shop code (`?shop=`): the active listing it names, "unknown", or "failed" when the
+ * directory could not be read. A retired or paused code never resolves, so an old QR never names a new business.
+ */
+export async function introShop(raw: string): Promise<Listing | "unknown" | "failed"> {
+  const code = raw.trim().toUpperCase();
+  if (!SHOP_CODE.test(code)) return "unknown";
+  try {
+    const { listings } = await loadSource();
+    return listings.find((l) => l.code === code && l.active) ?? "unknown";
+  } catch {
+    return "failed";
+  }
 }
 
 /** Verified listings. Empty until the owner confirms shops (PENDING P-11). */

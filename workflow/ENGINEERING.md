@@ -92,6 +92,22 @@ Business rules and validation live in Go (D-002, D-006, D-030, D-034). Next.js h
 - Status: F-11 done 2026-12-18 (migration not applied to Supabase; awaiting owner go-ahead). F-12…F-18 to follow.
 
 
+**CH-004 — Named-shop recipient: proxy directory check + API acceptance behind NAMED_SHOPS; additive migration (2026-12-18, F-16)**
+- Trigger: F-16. The handoff's v2 contract has `recipient: named_shop` and `shopShare`; F-11 parsed them and always refused.
+- Change:
+  - Go: `NAMED_SHOPS=on` accepts `named_shop` for price requests when the trusted proxy header `X-Recipient-Check: ok <id>@<revision>` matches and `shopShare` names the same shop, revision, purpose and notice. It answers 409 `recipient_changed` or 422 `shopShare` otherwise. The check runs after the idempotency lookup.
+  - Next proxy: checks the directory and sets that header.
+  - New migration `20261218010000_enquiry_requests_named_shop.sql` (new columns plus constraints; unapplied).
+  - Web: `?shop=` prompt, intro memory, "Who should reply?" and the permission box.
+- Affected layers: Go API (validation, stored columns), Supabase schema (migration file only), Next proxy, request form, home and embroidery pages, shop list.
+- Alternatives:
+  - No change: F-16 is not met.
+  - Give Go its own copy of the directory: two sources of truth.
+  - Check only in the proxy, before Go: a resend after a pause would get 409 instead of its receipt (SERVICES §3 step 2).
+- Verification: `api/named_shop_test.go`, `tests/qa/F-16-shop-intro.spec.ts` (S01, S02, S03, S06, S07, S10 on fixtures; switch-off refusal on the production-like server), full suite, `npm run verify`.
+- Rollback: revert the commit. With the switch off, nothing changes for visitors. The migration is unapplied.
+- Status: done (2026-12-18). Migration not applied (P-01); NAMED_SHOPS off until P-14.
+
 **CH-003 — Shop directory in the web app; second test server pair (2026-12-18, F-15)**
 - Trigger: F-15 needs the handoff's `GET /api/locations` behaviour (town/PIN and capability filter; a valid empty result distinct from a failed lookup).
 - Change: `web/lib/shops.ts` is a server-only directory with the handoff's Location fields. It has zero approved listings (PENDING P-11) and town aliases (Hubli → Hubballi). `/locations` is server-rendered from it with a GET search. `/enquiry` gains `&place=` (town prefill) and `intent=visit&site=CODE`, which needs a verified visit site, otherwise it shows a video request with a note. A new env var, `SHOP_FIXTURES`, is read only outside Vercel production. Playwright runs a second pair (Next 3101 + API 8091 with `VISIT_REQUESTS=on`) on the same build, with synthetic fixtures in `tests/fixtures/shops.json`. A new `RouteFocus` in the root layout moves focus to `<main>` after a client page change.

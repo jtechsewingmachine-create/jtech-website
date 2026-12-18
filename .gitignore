@@ -12,3 +12,6 @@ workflow/reports/*/screenshots/
 dev_ref/video image generation/
 dev_ref/*.zip
 dev_ref/wireframe output/*.zip
+
+# Go build output (go build in api/)
+/api/api

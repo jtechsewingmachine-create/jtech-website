@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"strconv"
 	"strings"
+	"time"
 )
 
 // createRequest handles POST /api/enquiries carrying an Idempotency-Key (contract v2, D-046).
@@ -82,10 +83,23 @@ func (s *server) createRequest(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	clean, errs := validateRequest(req, s.visitEnabled)
+	opts := validateOpts{visitEnabled: s.visitEnabled, namedShops: s.namedShops}
+	if s.fromProxy(r) {
+		opts.recipientCheck = r.Header.Get("X-Recipient-Check") // set by the web proxy only, never by a browser
+	}
+	clean, errs := validateRequest(req, opts)
+	if errs["recipient"] == "changed" {
+		// The named shop was paused, changed or retired: share nothing, keep the request with the buyer (S03).
+		refuse(http.StatusConflict, map[string]string{"error": "recipient_changed"})
+		return
+	}
 	if errs != nil {
 		refuse(http.StatusUnprocessableEntity, map[string]any{"errors": errs})
 		return
+	}
+	if clean.RecipientShop != nil {
+		now := time.Now().UTC().Format(time.RFC3339)
+		clean.ShareGrantedAt = &now
 	}
 	if !allowed {
 		refuse(0, nil)

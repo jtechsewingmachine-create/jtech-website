@@ -4,13 +4,13 @@ The single list of work that is blocked on the owner: decisions, accounts, APIs,
 
 **For a new chat:** read this file after `workflow/FEATURES.md`. Never treat a row here as done until the owner's answer is recorded in the row and in `workflow/DECISIONS.md`. Owner working style (2026-12-18): keep building through the features; mock what is blocked; list it here; report "done" only when everything left is in this file.
 
-Last updated: 2026-12-18 (F-15 done).
+Last updated: 2026-12-18 (F-16 done; F-17 next).
 
 ## Before the next deploy (order matters)
 
 | # | Needs | Why it blocks | Meanwhile | Ref |
 | --- | --- | --- | --- | --- |
-| P-01 | Owner go-ahead to apply `supabase/migrations/20261218000000_create_enquiry_requests.sql` to the live Supabase project | The new request form (F-14) writes to `public.enquiry_requests`. Pushing the code before the table exists makes every live price/video request fail ("We're checking…"). | Local and tests use the API's in-memory store. Nothing is pushed. | D-044, D-046 |
+| P-01 | Owner go-ahead to apply `supabase/migrations/20261218000000_create_enquiry_requests.sql` and `20261218010000_enquiry_requests_named_shop.sql` (in that order) to the live Supabase project | The new request form (F-14) writes to `public.enquiry_requests`. Pushing the code before the table exists makes every live price/video request fail ("We're checking…"). | Local and tests use the API's in-memory store. Nothing is pushed. | D-044, D-046 |
 | P-02 | Owner go-ahead to push to GitHub (auto-deploys Vercel + Render) | All work since F-11 is in local commits only. | Commits stay local. | F-11…F-18 |
 
 ## Contact and replies
@@ -37,7 +37,8 @@ Last updated: 2026-12-18 (F-15 done).
 | --- | --- | --- | --- |
 | P-11 | The real shop list. For each shop: public name, town (and other spellings, including its Kannada name), PINs, area, verified public address if any, what it really does (price contact, live demo, home-machine sales, repairs, supplies, training), last-checked date, and the shop's agreement to be listed. | `/locations` shows "No shops are listed yet" and sends every visitor to Jtech directly. Add shops to `APPROVED` in `web/lib/shops.ts` (later: a staff-managed table). The page stays `noindex` until the first shop is listed. | D-053 |
 | P-12 | Is there a staffed place in Hubballi where buyers may come to see the embroidery machine? If yes: its public name, area, address and who confirms visit times. | The machine page says Hubballi visits are not open for requests. To open: add that listing with `visit: true` **and** set `VISIT_REQUESTS=on` on Render. | D-049, D-053 |
+| P-14 | Named-shop requests (a shop replies with the buyer's permission): signed partner agreements; each shop's agreement to receive requests (`named: true` in the directory); the sharing notice wording ("what the shop gets, and why"); how shops are told about a request (no partner view or notification exists); the commission and dispute process (handoff S04, S05, S08, S09: staff and partner operations). | Built and tested on synthetic fixtures; **off** in production. To turn on: mark eligible shops `named: true`, apply the migrations (P-01), then set `NAMED_SHOPS=on` on **both** Vercel and Render. Shop QR links (`/machines/embroidery?shop=CODE`) work as soon as a shop is listed: the buyer can confirm the shop, and it is recorded as an introduction only. | D-054 |
 | P-13 | Map with directions | Off. It needs verified coordinates for each shop and a map provider (account, maybe paid). The list works without it. | D-053 |
 
 ## Later features that will add rows here
-F-16 (named-shop introductions), F-17 (household/help, traditional machine, embroiderer directory) and F-18 (release evidence) add their own rows as they are built: real shop data, partner agreements and consent wording, a staffed demo site for visits, opted-in embroiderers, traditional-machine facts and photos, and the hosting plans for launch (D-038).
+F-17 (household/help, traditional machine, embroiderer directory) and F-18 (release evidence) add their own rows as they are built: real shop data, partner agreements and consent wording, a staffed demo site for visits, opted-in embroiderers, traditional-machine facts and photos, and the hosting plans for launch (D-038).

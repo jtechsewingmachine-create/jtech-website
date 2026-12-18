@@ -2,7 +2,7 @@ import { defineConfig, devices } from "@playwright/test";
 
 const PORT = 3100;
 const API_PORT = 8090;
-// F-15: a second pair on the same build, with synthetic shops (tests/fixtures/shops.json) and visits on.
+// F-15/F-16: a second pair on the same build, with synthetic shops (tests/fixtures/shops.json), visits and named shops on.
 // The main pair stays production-like: zero listings, visits off. Specs reach it at http://127.0.0.1:3101.
 const FIXTURE_PORT = 3101;
 const FIXTURE_API_PORT = 8091;
@@ -51,6 +51,7 @@ export default defineConfig({
         RATE_LIMIT: "100000",
         PROXY_SECRET: "test-proxy-secret",
         VISIT_REQUESTS: "on",
+        NAMED_SHOPS: "on",
       },
       reuseExistingServer: !process.env.CI,
       timeout: 120_000,
@@ -63,6 +64,7 @@ export default defineConfig({
         API_ORIGIN: `http://127.0.0.1:${FIXTURE_API_PORT}`,
         PROXY_SECRET: "test-proxy-secret",
         SHOP_FIXTURES: "../tests/fixtures/shops.json",
+        NAMED_SHOPS: "on",
       },
       reuseExistingServer: !process.env.CI,
       timeout: 60_000,
