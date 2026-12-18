@@ -102,7 +102,7 @@ test.describe("language", () => {
 
   test("pages without Kannada copy say so and mark their content English", async ({ page }) => {
     await kn(page);
-    for (const path of ["/machines", "/support", "/locations", "/enquiry", "/machines/stylish-stitcher", "/nope"]) {
+    for (const path of ["/machines", "/support", "/enquiry", "/machines/stylish-stitcher", "/nope"]) { // /locations is translated since F-15
       await page.goto(path);
       await expect(page.locator(".untranslated"), path).toBeVisible();
       await expect(page.locator('main [lang="en"] h1'), path).toHaveCount(1);
@@ -204,19 +204,15 @@ test.describe("embroidery work (minimal)", () => {
   });
 });
 
-test.describe("bridge to the legacy enquiry form until F-14", () => {
-  test("price and video asks arrive as a machine enquiry with the ask pre-written", async ({ page }) => {
-    for (const [intent, words] of [["price", "written price with delivery"], ["video", "video demo"]]) {
+test.describe("embroidery asks (F-14 replaced the D-049 bridge)", () => {
+  test("price and video open the request form; other links keep the legacy form", async ({ page }) => {
+    for (const intent of ["price", "video"]) {
       await page.goto(`/enquiry?intent=${intent}&product=embroidery`);
-      await expect(page.locator(".enquiry__summary")).toContainText("Jtech embroidery machine");
-      await expect(page.locator("#intent")).toHaveValue("product");
-      await expect(page.locator("#message")).toHaveValue(new RegExp(`^Embroidery machine: .*${words.split(" ").pop()}`));
+      await expect(page.locator("#req-place")).toBeVisible();
+      await expect(page.locator("#name")).toHaveCount(0);
     }
-  });
-
-  test("an unknown product or intent changes nothing", async ({ page }) => {
     await page.goto("/enquiry?intent=price&product=nope");
-    await expect(page.locator("#message")).toHaveValue("");
-    await expect(page.locator(".enquiry__summary")).not.toContainText("embroidery");
+    await expect(page.locator("#name")).toBeVisible();
+    await expect(page.locator("#req-place")).toHaveCount(0);
   });
 });

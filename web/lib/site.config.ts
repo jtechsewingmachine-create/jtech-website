@@ -33,6 +33,17 @@ export const site = {
     ] as string[],
   },
 
+  /**
+   * Business contact given by the owner on 2026-12-18 ("later it's prone to change"): change it here only.
+   * Plain tel: and wa.me links; there is no WhatsApp Business API, so opening a chat is not proof of contact
+   * (workflow/PENDING.md). Not in Organization schema until the owner confirms it is final.
+   */
+  contact: {
+    phoneE164: "+916361956388",
+    phoneDisplay: "+91 63619 56388",
+    whatsapp: "916361956388", // wa.me format: country code + number, digits only
+  },
+
   // --- Social card defaults ---
   ogImage: "/og.png", // 1200x630, relative to url
   twitterHandle: "", // e.g. "@example", or "" to omit

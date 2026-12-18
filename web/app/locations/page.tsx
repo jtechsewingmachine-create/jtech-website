@@ -1,65 +1,264 @@
 import Link from "next/link";
 import { seoFor } from "@/lib/seo";
-import { locations } from "@/lib/locations";
+import { getMessages } from "@/lib/i18n";
+import type { Messages } from "@/lib/messages";
+import { CAPABILITIES, isCapability, lookupShops, type Capability, type Listing } from "@/lib/shops";
+import { FocusOnHash } from "@/components/FocusOnHash";
+import { ArrowRight, Pin } from "@/components/Icons";
 
 const PATH = "/locations";
 
 export const metadata = seoFor(PATH);
 
-export default function LocationsPage() {
+type Props = { searchParams: Promise<{ place?: string | string[]; need?: string | string[] }> };
+type T = Messages["shops"];
+
+const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? "";
+
+/** Request links. The town travels with the visitor into the request (Q05), never their phone. */
+const withPlace = (href: string, place?: string) => (place ? `${href}&place=${encodeURIComponent(place)}` : href);
+const PRICE = "/enquiry?intent=price&product=embroidery";
+const VIDEO = "/enquiry?intent=video&product=embroidery";
+const HELP = "/enquiry?intent=support";
+const HELP_CAPS: Capability[] = ["home", "repair", "supplies", "training"];
+
+/**
+ * Find a shop (handoff screens `shops`, `map`, `away`; F-15). A readable list first, a town or PIN
+ * search that works without JavaScript or GPS, and separate states for "no confirmed shop here" and
+ * "the list could not load". The map stays off: no listing has verified coordinates yet.
+ */
+export default async function LocationsPage({ searchParams }: Props) {
+  const q = await searchParams;
+  const { t: all } = await getMessages();
+  const t = all.shops;
+  const query = first(q.place).slice(0, 80);
+  const rawNeed = first(q.need);
+  const need: Capability | null = isCapability(rawNeed) ? rawNeed : null;
+  const result = await lookupShops(query, need);
+  const invalid = result.status === "invalid";
+
   return (
     <>
-      <section className="container section page-intro">
-        <h1>
-          Jtech sewing machine <span className="accent">locations</span>
-        </h1>
-        <p className="lede">
-          Find where to see a machine, get a repair or ask about warranty service. Real location details
-          and available services are awaiting confirmation.
-        </p>
-        <p className="notice" role="note">
-          <strong>Prototype locations:</strong> the examples below are fictional and demonstrate the page
-          layout. They are not real Jtech locations or confirmed service points.
-        </p>
-      </section>
+      <section className="container shops" aria-labelledby="shops-title">
+        <div className="shops__intro">
+          <h1 id="shops-title">{t.title}</h1>
+          <p className="lede">{t.lede}</p>
+        </div>
 
-      <section className="container section section--tight" aria-labelledby="examples">
-        <h2 id="examples">Example locations</h2>
-        {locations.length > 0 ? (
-          <ul className="location-list">
-            {locations.map((l) => (
-              <li key={l.id}>
-                <p className="tag">Fictional example</p>
-                <h3>{l.name}</h3>
-                <p className="small">{l.area}</p>
-                <p className="location-list__services">
-                  <span className="visually-hidden">Services: </span>
-                  {l.services.join(" · ")}
-                </p>
-                <Link href="/enquiry?intent=support" className="link-arrow">
-                  Ask about service near me<span className="visually-hidden"> at {l.name}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <div className="empty-state">
-            <h3>No location information available</h3>
-            <p>You can still make a general enquiry using the prototype form.</p>
-            <Link href="/enquiry?intent=support" className="btn btn--primary">
-              Contact support
-            </Link>
+        {/* GET form: works without JavaScript and keeps the search in the URL; #results moves focus to the answer. */}
+        <form className="shop-search" action="/locations#results" method="get" role="search" aria-label={t.title}>
+          <div className={`field${invalid ? " field--error" : ""}`}>
+            <label htmlFor="shop-place">{t.placeLabel}</label>
+            <p className="field__hint" id="shop-place-hint">
+              {t.placeHint}
+            </p>
+            {invalid && (
+              <p className="field__error" id="shop-place-error">
+                {t.invalid}
+              </p>
+            )}
+            <input
+              id="shop-place"
+              name="place"
+              type="text"
+              defaultValue={query}
+              autoComplete="address-level2"
+              maxLength={80}
+              aria-invalid={invalid || undefined}
+              aria-describedby={invalid ? "shop-place-hint shop-place-error" : "shop-place-hint"}
+            />
           </div>
+          <div className="field">
+            <label htmlFor="shop-need">{t.needLabel}</label>
+            <select id="shop-need" name="need" defaultValue={need ?? ""}>
+              <option value="">{t.needs.all}</option>
+              {CAPABILITIES.map((c) => (
+                <option key={c} value={c}>
+                  {t.needs[c]}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="shop-search__actions">
+            <button type="submit" className="btn btn--primary">
+              {t.search}
+            </button>
+            {(query || need) && (
+              <Link href="/locations" className="req-link">
+                {t.allAreas}
+              </Link>
+            )}
+          </div>
+        </form>
+
+        {/* An invalid entry is explained once, at the field (UI-1); there are no results to show. */}
+        {!invalid && (
+          <section className="shop-results" aria-labelledby="results">
+            <FocusOnHash id="results" />
+            <h2 id="results" tabIndex={-1}>
+              {t.resultsTitle}
+            </h2>
+            <Results t={t} result={result} need={need} />
+          </section>
         )}
       </section>
-
-      <section className="container section">
-        <h2 className="h-small">Not sure where to go?</h2>
-        <p>
-          Describe what you need and your town in the enquiry form, or read the{" "}
-          <Link href="/support">support page</Link> for what Jtech can help with.
-        </p>
-      </section>
     </>
+  );
+}
+
+function Results({ t, result, need }: { t: T; result: Awaited<ReturnType<typeof lookupShops>>; need: Capability | null }) {
+  switch (result.status) {
+    case "invalid":
+      return null;
+    case "failed":
+      return (
+        <div className="shop-state shop-state--failed" role="alert">
+          <h3>{t.failedTitle}</h3>
+          <p>{t.failedText}</p>
+          <div className="link-row">
+            <Link
+              href={`/locations?place=${encodeURIComponent(result.query)}${need ? `&need=${need}` : ""}#results`}
+              className="btn btn--primary"
+            >
+              {t.retry}
+            </Link>
+            <DirectLinks t={t} need={need} />
+          </div>
+        </div>
+      );
+    case "none":
+      return (
+        <>
+          <p className="shop-status" role="status">
+            {t.searched.replace("{place}", result.place)}
+          </p>
+          <div className="shop-state">
+            <h3>{result.inTown ? t.noneNeedTitle : t.noneTitle}</h3>
+            <p>{t.noneText}</p>
+            {result.inTown > 0 && (
+              <p>
+                <Link href={`/locations?place=${encodeURIComponent(result.query)}#results`} className="req-link">
+                  {(result.inTown === 1 ? t.seeOneHere : t.seeAllHere)
+                    .replace("{n}", String(result.inTown))
+                    .replace("{place}", result.place)}
+                </Link>
+              </p>
+            )}
+            <div className="link-row">
+              <DirectLinks t={t} need={need} place={result.place} primary />
+              <a href="#shop-place" className="req-link">
+                {t.changeTown}
+              </a>
+            </div>
+            <p className="small">{t.noneNote}</p>
+          </div>
+          <FocusOnHash id="shop-place" />
+        </>
+      );
+    case "list":
+    case "match": {
+      const { listings } = result;
+      const place = result.status === "match" ? result.place : undefined;
+      if (!listings.length) {
+        return (
+          <div className="shop-state">
+            <h3>{need ? t.emptyNeedTitle : t.emptyTitle}</h3>
+            <p>{t.emptyText}</p>
+            <div className="link-row">
+              <DirectLinks t={t} need={need} primary />
+            </div>
+          </div>
+        );
+      }
+      const count = listings.length === 1 ? t.countOne : t.countMany.replace("{n}", String(listings.length));
+      return (
+        <>
+          <p className="shop-status" role="status">
+            {place ? `${t.searched.replace("{place}", place)} · ${count}` : count}
+          </p>
+          <ul className="shop-list" role="list">
+            {listings.map((l) => (
+              <ShopCard key={l.code} t={t} l={l} need={need} />
+            ))}
+          </ul>
+          <aside className="shop-direct" aria-labelledby="shop-direct-title">
+            <h3 id="shop-direct-title">{t.directTitle}</h3>
+            <p>{t.directText}</p>
+            <div className="link-row">
+              <DirectLinks t={t} need={need} place={place} />
+            </div>
+          </aside>
+        </>
+      );
+    }
+  }
+}
+
+/** Direct routes to Jtech, led by what the visitor asked for (a sewing-machine visitor is not sent to an embroidery quote). */
+function DirectLinks({ t, need, place, primary }: { t: T; need: Capability | null; place?: string; primary?: boolean }) {
+  const sales = !need || need === "price" || need === "demo";
+  const cls = (lead: boolean) => (primary && lead ? "btn btn--primary" : "btn btn--outline");
+  if (!sales) {
+    return (
+      <Link href={HELP} className={cls(true)}>
+        {t.askHelp}
+      </Link>
+    );
+  }
+  const videoFirst = need === "demo";
+  const price = (
+    <Link key="p" href={withPlace(PRICE, place)} className={cls(!videoFirst)}>
+      {t.askPrice}
+    </Link>
+  );
+  const video = (
+    <Link key="v" href={withPlace(VIDEO, place)} className={cls(videoFirst)}>
+      {t.askVideo}
+    </Link>
+  );
+  return <>{videoFirst ? [video, price] : [price, video]}</>;
+}
+
+function ShopCard({ t, l, need }: { t: T; l: Listing; need: Capability | null }) {
+  const actions: { key: string; cap: Capability; href: string; label: string }[] = [];
+  if (l.capabilities.includes("price")) actions.push({ key: "price", cap: "price", href: withPlace(PRICE, l.town), label: t.askPrice });
+  if (l.visit && l.capabilities.includes("demo"))
+    actions.push({ key: "visit", cap: "demo", href: `/enquiry?intent=visit&product=embroidery&site=${encodeURIComponent(l.code)}`, label: t.askVisit });
+  const helpCaps = l.capabilities.filter((c) => HELP_CAPS.includes(c));
+  if (helpCaps.length) {
+    const cap = need && helpCaps.includes(need) ? need : helpCaps[0];
+    actions.push({ key: "help", cap, href: HELP, label: t.askCap[cap as keyof T["askCap"]] });
+  }
+  // The action for what the visitor asked for comes first (stable sort keeps the rest in order).
+  if (need) actions.sort((a, b) => Number(a.cap !== need) - Number(b.cap !== need));
+
+  return (
+    <li className="shop-card">
+      <h3>{l.name}</h3>
+      <p className="shop-card__place">
+        <Pin />
+        {l.area ? `${l.area}, ${l.town}` : l.town}
+      </p>
+      {l.address && <p className="shop-card__address">{l.address}</p>}
+      <p className="shop-card__caps-label">{t.capsLabel}</p>
+      <ul className="cap-list" role="list">
+        {l.capabilities.map((c) => (
+          <li key={c} className={c === need ? "cap cap--match" : "cap"}>
+            {t.caps[c]}
+          </li>
+        ))}
+      </ul>
+      <p className="shop-card__note">{t.confirm}</p>
+      <p className="shop-card__checked">{t.checked.replace("{date}", l.checked)}</p>
+      <div className="shop-card__actions">
+        {actions.map((a, i) => (
+          <Link key={a.key} href={a.href} className={i === 0 ? "btn btn--primary" : "btn btn--outline"}>
+            {a.label}
+            <span className="visually-hidden"> · {l.name}</span>
+            {i === 0 && <ArrowRight />}
+          </Link>
+        ))}
+      </div>
+    </li>
   );
 }

@@ -2,6 +2,10 @@ import { defineConfig, devices } from "@playwright/test";
 
 const PORT = 3100;
 const API_PORT = 8090;
+// F-15: a second pair on the same build, with synthetic shops (tests/fixtures/shops.json) and visits on.
+// The main pair stays production-like: zero listings, visits off. Specs reach it at http://127.0.0.1:3101.
+const FIXTURE_PORT = 3101;
+const FIXTURE_API_PORT = 8091;
 
 export default defineConfig({
   testDir: "../tests/qa",
@@ -35,6 +39,33 @@ export default defineConfig({
       env: { API_ORIGIN: `http://127.0.0.1:${API_PORT}`, PROXY_SECRET: "test-proxy-secret" },
       reuseExistingServer: !process.env.CI,
       timeout: 180_000,
+    },
+    {
+      command: `go run .`,
+      cwd: "../api",
+      url: `http://127.0.0.1:${FIXTURE_API_PORT}/healthz`,
+      env: {
+        PORT: String(FIXTURE_API_PORT),
+        SUPABASE_URL: "",
+        SUPABASE_SECRET_KEY: "",
+        RATE_LIMIT: "100000",
+        PROXY_SECRET: "test-proxy-secret",
+        VISIT_REQUESTS: "on",
+      },
+      reuseExistingServer: !process.env.CI,
+      timeout: 120_000,
+    },
+    {
+      // Reuses the build made by the server above (web servers start in order).
+      command: `npx next start -p ${FIXTURE_PORT}`,
+      url: `http://127.0.0.1:${FIXTURE_PORT}`,
+      env: {
+        API_ORIGIN: `http://127.0.0.1:${FIXTURE_API_PORT}`,
+        PROXY_SECRET: "test-proxy-secret",
+        SHOP_FIXTURES: "../tests/fixtures/shops.json",
+      },
+      reuseExistingServer: !process.env.CI,
+      timeout: 60_000,
     },
   ],
 });

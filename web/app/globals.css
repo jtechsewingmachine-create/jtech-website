@@ -1077,6 +1077,7 @@ main:has(> .how:last-child) + .site-footer {
 .error-summary a {
   min-height: 24px;
   display: inline-block;
+  vertical-align: top; /* the bullet stays on the first line when a long (e.g. Kannada) message wraps */
   padding-block: 2px;
   color: var(--red);
 }
@@ -2056,4 +2057,634 @@ main:has(> .how:last-child) + .site-footer {
 
 .untranslated + [lang="en"] > :first-child {
   margin-top: 0.5rem;
+}
+
+/* --- Request form v2 (F-14): edit → review → receipt on one page --- */
+
+:lang(kn) .field__error::before {
+  content: "ದೋಷ: ";
+}
+
+.request {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
+  gap: clamp(1.5rem, 4vw, 3.5rem);
+  align-items: start;
+  padding-block: 0.75rem clamp(2.5rem, 6vw, 4.5rem);
+}
+
+.request__intro h1 {
+  font-size: clamp(1.875rem, 3.6vw, 2.75rem);
+  margin-bottom: 0.75rem;
+}
+
+.request__lede {
+  color: var(--muted);
+  font-size: 1.0625rem;
+}
+
+@media (min-width: 56.01rem) {
+  .request > .req-card {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+
+  .request > .contact-fallback {
+    grid-column: 1;
+    grid-row: 2;
+    align-self: start;
+    margin-top: 0;
+  }
+}
+
+@media (max-width: 56rem) {
+  .request {
+    grid-template-columns: 1fr;
+  }
+}
+
+.req-context {
+  display: grid;
+  gap: 0;
+  margin: 1.25rem 0 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--card);
+}
+
+.req-context > div {
+  display: grid;
+  gap: 0.1rem;
+  padding: 0.75rem 1rem;
+}
+
+.req-context > div + div {
+  border-top: 1px dashed var(--border-strong);
+}
+
+.req-context dt,
+.req-summary dt {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.req-context dd,
+.req-summary dd {
+  min-width: 0;
+  margin: 0;
+  font-weight: 700;
+  overflow-wrap: anywhere; /* a 55-character unbroken place or shop name must not widen the page (QA-1) */
+}
+
+.req-summary > div > * {
+  min-width: 0;
+}
+
+.req-context__sub {
+  display: block;
+  color: var(--muted);
+  font-weight: 500;
+  font-size: 0.9375rem;
+}
+
+.req-card {
+  display: grid;
+  gap: 1.25rem;
+  max-width: 40rem;
+  padding: clamp(1.25rem, 3vw, 2rem);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--card);
+  box-shadow: var(--shadow);
+}
+
+.req-card h2 {
+  margin: 0;
+  font-size: clamp(1.375rem, 2.4vw, 1.75rem);
+}
+
+.req-card h2:focus {
+  outline: none;
+}
+
+.req-card h2:focus-visible {
+  outline: 3px solid var(--focus, var(--red));
+  outline-offset: 4px;
+}
+
+.req-form .field input {
+  border-radius: 10px;
+  font-size: 1.0625rem; /* ≥16px: phones do not zoom into the field */
+}
+
+/* Reply choice: two large radio cards. */
+.choice {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.choice legend {
+  margin-bottom: 0.5rem;
+  padding: 0;
+  font-weight: 600;
+}
+
+.choice__options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem;
+}
+
+/* Phones: one reply card per row, so both labels and the hint read on one or two lines. */
+@media (max-width: 30rem) {
+  .choice__options {
+    grid-template-columns: 1fr;
+  }
+}
+
+.choice__option {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  min-height: 3.25rem;
+  padding: 0.8rem 0.9rem;
+  border: 1px solid #8a8a8a;
+  border-radius: 12px;
+  background: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.choice__option small {
+  display: block;
+  margin-top: 0.15rem;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.choice__option input {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0.15rem 0 0; /* centred on the first line of the label (UI-4) */
+  flex: none;
+  accent-color: var(--red);
+}
+
+.choice__option:has(input:checked) {
+  border: 2px solid var(--red);
+  background: var(--red-tint);
+  padding: calc(0.8rem - 1px) calc(0.9rem - 1px);
+}
+
+.choice__option:has(input:focus-visible) {
+  outline: 3px solid var(--focus, var(--red));
+  outline-offset: 2px;
+}
+
+.field--error .choice__option {
+  border-color: var(--red);
+}
+
+.field__with-clear {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.btn-text {
+  min-height: 44px;
+  padding: 0.5rem 0.25rem;
+  border: 0;
+  background: none;
+  color: var(--fg);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.btn-text:disabled,
+.req-card .btn:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.req-muted {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+
+.req-nothing {
+  display: inline-flex;
+  justify-self: start;
+  margin: -0.5rem 0 0;
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+  background: var(--surface);
+  font-weight: 700;
+}
+
+.req-summary {
+  margin: 0;
+  border-top: 1px dashed var(--border-strong);
+}
+
+.req-summary > div {
+  display: grid;
+  grid-template-columns: minmax(7rem, 0.8fr) 1.2fr;
+  gap: 0.25rem 1rem;
+  padding: 0.7rem 0;
+  border-bottom: 1px dashed var(--border-strong);
+}
+
+@media (max-width: 23.5rem) {
+  .req-summary > div {
+    grid-template-columns: 1fr;
+  }
+}
+
+.req-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+}
+
+.req-actions .btn--lg,
+.req-actions__notice {
+  flex: 1 1 100%;
+}
+
+.req-alert,
+.req-status {
+  margin: 0;
+  padding: 0.9rem 1rem;
+  border-left: 4px solid var(--gold);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  background: #fff6db;
+}
+
+.req-status h2 {
+  margin-bottom: 0.35rem;
+  font-size: 1.25rem;
+}
+
+.req-status p {
+  margin: 0;
+}
+
+.req-progress {
+  margin: 0;
+  font-weight: 600;
+}
+
+.req-receipt {
+  text-align: left;
+}
+
+.req-receipt__mark {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  margin: 0;
+  border-radius: 50%;
+  background: #e7f3ea;
+  color: #1d6b35;
+  font-size: 1.5rem;
+  font-weight: 800;
+}
+
+.req-ref {
+  display: grid;
+  gap: 0.15rem;
+  margin: 0;
+  padding: 0.9rem 1rem;
+  border: 2px dashed var(--gold);
+  border-radius: var(--radius-sm);
+  background: #fffaf0;
+}
+
+.req-ref span {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.req-ref strong {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: clamp(1.375rem, 4vw, 1.75rem);
+  letter-spacing: 0.06em;
+}
+
+.req-next {
+  margin: 0;
+  font-size: 1.0625rem;
+}
+
+/* --- Contact fallback beside the request form (U05) --- */
+.contact-fallback {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 1.25rem;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+
+.contact-fallback h2 {
+  margin: 0;
+  font-size: 1.0625rem;
+}
+
+.contact-fallback__number {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 800;
+  user-select: all;
+}
+
+.contact-fallback__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.75rem;
+  align-items: center;
+}
+
+.contact-fallback .req-muted:empty {
+  display: none;
+}
+
+.req-link {
+  font-weight: 700;
+  color: var(--fg);
+  text-underline-offset: 3px;
+}
+
+/* Phones and tablets (one column): the form comes up fast and never repeats itself (UI-2, UI-3, UI-5). */
+@media (max-width: 56rem) {
+  .request .req-card {
+    max-width: none;
+  }
+
+  .request__intro h1 {
+    font-size: clamp(1.625rem, 6vw, 2.25rem);
+  }
+
+  .req-context {
+    grid-template-columns: 1fr 1fr;
+    margin-top: 0.75rem;
+  }
+
+  .req-context > div {
+    padding: 0.55rem 0.75rem;
+  }
+
+  .req-context > div + div {
+    border-top: 0;
+    border-left: 1px dashed var(--border-strong);
+  }
+
+  .req-context__sub {
+    display: none;
+  }
+
+  .req-context > .req-context__wide {
+    grid-column: 1 / -1;
+    border-left: 0;
+    border-top: 1px dashed var(--border-strong);
+  }
+
+  /* After "Check my request" the review lists machine and recipient itself. */
+  .request:has(> .req-review, > .req-receipt) .req-context,
+  .request:has(> .req-review, > .req-receipt) .request__lede {
+    display: none;
+  }
+}
+
+/* ---- Find a shop (F-15) ------------------------------------------------- */
+.shops {
+  display: grid;
+  gap: clamp(1.25rem, 3vw, 2rem);
+  padding-block: clamp(1.5rem, 4vw, 2.5rem) clamp(2.5rem, 6vw, 4.5rem);
+}
+
+.shops__intro {
+  max-width: 44rem;
+}
+
+.shops__intro h1 {
+  font-size: clamp(1.875rem, 3.6vw, 2.75rem);
+  margin-bottom: 0.75rem;
+}
+
+.shop-search {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) auto;
+  gap: 1rem 1.25rem;
+  align-items: end;
+  padding: clamp(1.25rem, 3vw, 1.75rem);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--card);
+  box-shadow: var(--shadow);
+}
+
+.shop-search .field input,
+.shop-search .field select {
+  border-radius: 10px;
+  font-size: 1.0625rem; /* ≥16px: phones do not zoom into the field */
+}
+
+.shop-search__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+  align-items: center;
+  min-height: 48px;
+}
+
+@media (max-width: 56rem) {
+  .shop-search {
+    grid-template-columns: 1fr;
+  }
+}
+
+.shop-results {
+  display: grid;
+  gap: 1rem;
+}
+
+.shop-results h2 {
+  margin: 0;
+  font-size: clamp(1.375rem, 2.4vw, 1.75rem);
+}
+
+.shop-results h2:focus {
+  outline: none;
+}
+
+.shop-results h2:focus-visible {
+  outline: 3px solid var(--focus, var(--red));
+  outline-offset: 4px;
+}
+
+.shop-status {
+  margin: 0;
+  color: var(--muted);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.shop-state {
+  display: grid;
+  gap: 0.75rem;
+  padding: clamp(1.25rem, 3vw, 1.75rem);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.shop-state h3 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.shop-state p {
+  max-width: 62ch;
+  margin: 0;
+}
+
+.shop-state .link-row {
+  margin-top: 0.25rem;
+}
+
+.shop-state--failed {
+  border-style: solid;
+  border-color: var(--red);
+  background: var(--red-tint);
+}
+
+.shop-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.shop-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--card);
+}
+
+.shop-card h3 {
+  margin: 0;
+  font-size: 1.1875rem;
+  overflow-wrap: anywhere;
+}
+
+.shop-card p {
+  margin: 0;
+}
+
+.shop-card__place {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-weight: 600;
+}
+
+.shop-card__place svg {
+  flex: none;
+  color: var(--red);
+}
+
+.shop-card__address,
+.shop-card__checked {
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+
+.shop-card__caps-label {
+  margin-top: 0.25rem !important;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.cap-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cap {
+  padding: 0.2rem 0.65rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.cap--match {
+  border-color: var(--red);
+  background: var(--red-tint);
+  color: var(--red-dark);
+}
+
+.shop-card__note {
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.shop-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: center;
+  margin-top: auto;
+  padding-top: 0.5rem;
+}
+
+.shop-direct {
+  display: grid;
+  gap: 0.5rem;
+  padding: 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+
+.shop-direct h3 {
+  margin: 0;
+  font-size: 1.0625rem;
+}
+
+.shop-direct p {
+  margin: 0;
+}
+
+/* Information, not an error: neutral sand note (UI-5). */
+.req-note {
+  margin: 1rem 0 0;
+  padding: 0.75rem 1rem;
+  border-left: 4px solid var(--border-strong);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  background: var(--surface);
 }

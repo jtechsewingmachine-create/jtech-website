@@ -92,6 +92,19 @@ Business rules and validation live in Go (D-002, D-006, D-030, D-034). Next.js h
 - Status: F-11 done 2026-12-18 (migration not applied to Supabase; awaiting owner go-ahead). F-12…F-18 to follow.
 
 
+**CH-003 — Shop directory in the web app; second test server pair (2026-12-18, F-15)**
+- Trigger: F-15 needs the handoff's `GET /api/locations` behaviour (town/PIN and capability filter; a valid empty result distinct from a failed lookup).
+- Change: `web/lib/shops.ts` is a server-only directory with the handoff's Location fields. It has zero approved listings (PENDING P-11) and town aliases (Hubli → Hubballi). `/locations` is server-rendered from it with a GET search. `/enquiry` gains `&place=` (town prefill) and `intent=visit&site=CODE`, which needs a verified visit site, otherwise it shows a video request with a note. A new env var, `SHOP_FIXTURES`, is read only outside Vercel production. Playwright runs a second pair (Next 3101 + API 8091 with `VISIT_REQUESTS=on`) on the same build, with synthetic fixtures in `tests/fixtures/shops.json`. A new `RouteFocus` in the root layout moves focus to `<main>` after a client page change.
+- Affected layers: Next pages `/locations`, `/enquiry`, `/machines/embroidery`; root layout (focus); test harness. No Go, schema or proxy change.
+- Alternatives:
+  - No change: the fictional list stays, against D-047.
+  - A Go endpoint fetched by the page: a sleeping Render API would hold `/locations` for about 50 s (D-038), and the shop data would be split from the page that shows it.
+  - Supabase table: needs the owner's go-ahead and data that does not exist yet.
+  - Chose an in-app module with the same shape, so it can move behind an API later.
+- Verification: `tests/qa/F-15-find-a-shop.spec.ts` (Q04, Q05, M01, M03; zero-listing state; a scan that the build has no fixture codes), `npm run verify`, full Playwright suite.
+- Rollback: revert the commit. No data is involved.
+- Status: done 2026-12-18 (F-15).
+
 **CH-001 — Engineering kit v0.2 + SEO starter v4 + playbook rev104 (2026-11-30)**
 - Trigger: owner supplied `dev_ref/new seo 5/`.
 - Change: kit installed under `dev_ref/` with this record and pointers in `CLAUDE.md`/`AGENTS.md`; starter v4 additions (FLOW.md, AI-visibility kit + summary script, README); playbook and agent-setup docs updated; new review items in both agent sets; F-10 Launch added. D-041.

@@ -266,7 +266,8 @@ test.describe("no price rule", () => {
   });
 });
 
-test.describe("enquiry bridge", () => {
+// F-14 replaced the D-049 bridge: price/video asks now open the request form (tests in F-14-*.spec.ts).
+test.describe("enquiry links", () => {
   test("QA-3: prototype-chain intent values must behave like an unknown intent", async ({ page }) => {
     for (const intent of ["constructor", "__proto__", "toString", "hasOwnProperty", "valueOf"]) {
       await page.goto(`/enquiry?intent=${intent}&product=embroidery`);
@@ -274,19 +275,6 @@ test.describe("enquiry bridge", () => {
       expect(body, intent).not.toContain("embroidery machine: .");
       expect(body, intent).toMatch(/specific machine|general or trade/);
     }
-  });
-  test("price ask pre-fills message and submits as a machine enquiry once (double click)", async ({ page }) => {
-    await page.goto("/enquiry?intent=price&product=embroidery");
-    await expect(page.locator("#intent")).toHaveValue("product");
-    await expect(page.locator("#message")).toHaveValue(/written price with delivery/);
-    await page.fill("#name", "QA Tester");
-    await page.fill("#phone", "9876543210");
-    let posts = 0;
-    page.on("request", (r) => { if (r.method() === "POST" && r.url().includes("/api/enquiries")) posts++; });
-    await page.fill("#message", (await page.inputValue("#message")) + "Hubballi 580020");
-    await page.getByRole("button", { name: "Send enquiry" }).dblclick();
-    await page.waitForURL(/confirm|thanks|sent/i, { timeout: 10_000 }).catch(() => {});
-    expect(posts).toBe(1);
   });
   test("odd values: arrays, repeats, script, wrong case change nothing harmful", async ({ page }) => {
     const bad: string[] = [];
@@ -298,18 +286,6 @@ test.describe("enquiry bridge", () => {
       expect(await page.locator("script:not([src]):not([type])").evaluateAll((s) => s.filter((x) => x.textContent === "alert(1)").length)).toBe(0);
     }
     expect(bad).toEqual([]);
-  });
-  test("message pre-fill does not overwrite what the user typed after a client re-render", async ({ page }) => {
-    await page.goto("/enquiry?intent=video&product=embroidery");
-    await page.fill("#message", "my own text");
-    await page.selectOption("#model", "stylish-stitcher");
-    await expect(page.locator("#message")).toHaveValue("my own text");
-  });
-  test("Kannada enquiry page is marked English and bridge still works", async ({ page }) => {
-    await kn(page);
-    await page.goto("/enquiry?intent=price&product=embroidery");
-    await expect(page.locator("#message")).toHaveValue(/written price/);
-    await expect(page.locator("main [lang=en]").first()).toBeAttached();
   });
 });
 

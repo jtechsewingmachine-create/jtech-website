@@ -4,6 +4,7 @@ import { getMessages } from "@/lib/i18n";
 import { StitchArt } from "@/components/StitchArt";
 import { FocusOnHash } from "@/components/FocusOnHash";
 import { ArrowRight, Check, Doc, Store, Video } from "@/components/Icons";
+import { firstVisitSite, lookupShops } from "@/lib/shops";
 
 const PATH = "/machines/embroidery";
 
@@ -13,11 +14,14 @@ export const metadata = seoFor(PATH);
  * Embroidery machine (handoff screens `emb`, `details`, `demo`; D03).
  * Private quote only: no price, starting price, offer schema, cart or EMI anywhere on this page or in its
  * data. Photos are held for approval (D-043), so the proof panel is a labelled illustration plus a route to
- * a video demo. Visits in Hubballi are off until a staffed site is verified (VISIT_REQUESTS).
+ * a video demo. The Hubballi visit and the local-shop link appear only when the shop directory has a verified
+ * visit site or price shop (F-15); until then the visit card says it is not open and Jtech replies directly.
  */
 export default async function EmbroideryMachinePage() {
   const { t } = await getMessages();
   const e = t.emb;
+  const [visit, priceShops] = await Promise.all([firstVisitSite(), lookupShops("", "price")]);
+  const hasPriceShops = priceShops.status === "list" && priceShops.listings.length > 0;
 
   return (
     <>
@@ -57,7 +61,15 @@ export default async function EmbroideryMachinePage() {
               {e.price}
               <ArrowRight />
             </Link>
-            <p className="cta-note">{e.priceNote}</p>
+            <p className="cta-note">
+              {e.priceNote}
+              {hasPriceShops && (
+                <>
+                  {" "}
+                  <Link href="/locations?need=price">{e.shopsLink}</Link>
+                </>
+              )}
+            </p>
             <Link href="#demo" className="btn btn--outline btn--lg">
               <Video />
               {e.demo}
@@ -101,14 +113,31 @@ export default async function EmbroideryMachinePage() {
                 <ArrowRight />
               </Link>
             </li>
-            <li className="option-card option-card--off">
-              <span className="option-card__icon">
-                <Store />
-              </span>
-              <h3>{e.visit.title}</h3>
-              <p>{e.visit.text}</p>
-              <p className="option-card__alt">{e.visit.alt}</p>
-            </li>
+            {visit ? (
+              <li className="option-card">
+                <span className="option-card__icon">
+                  <Store />
+                </span>
+                <h3>{e.visit.titleAt.replace("{town}", visit.town)}</h3>
+                <p>{e.visit.openText}</p>
+                <Link
+                  href={`/enquiry?intent=visit&product=embroidery&site=${encodeURIComponent(visit.code)}`}
+                  className="btn btn--outline"
+                >
+                  {e.visit.cta}
+                  <ArrowRight />
+                </Link>
+              </li>
+            ) : (
+              <li className="option-card option-card--off">
+                <span className="option-card__icon">
+                  <Store />
+                </span>
+                <h3>{e.visit.title}</h3>
+                <p>{e.visit.text}</p>
+                <p className="option-card__alt">{e.visit.alt}</p>
+              </li>
+            )}
           </ul>
           <p className="wait-note">{e.waitNote}</p>
           <div className="design-note">

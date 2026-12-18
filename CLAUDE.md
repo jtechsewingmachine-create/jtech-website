@@ -30,6 +30,7 @@ You are the Builder. You build features one at a time, following the design docs
 
 ## Start of every session
 1. Read `workflow/FEATURES.md` to see what's done and what's next.
+   Then read `workflow/PENDING.md`: what is blocked on the owner and what runs on mocks meanwhile.
 2. Read `workflow/ENGINEERING.md` (current inputs and resolutions), then the `workflow/DECISIONS.md` entries relevant to the change (at least the last 5).
 3. If a feature is marked `in-progress`, read its handoff note and reports, and continue from where it stopped.
 

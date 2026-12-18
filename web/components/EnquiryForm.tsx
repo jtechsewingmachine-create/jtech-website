@@ -24,10 +24,10 @@ export function EnquiryForm({
   initial,
 }: {
   models: ModelOption[];
-  initial: Pick<EnquiryInput, "intent" | "model"> & { message?: string };
+  initial: Pick<EnquiryInput, "intent" | "model">;
 }) {
   const router = useRouter();
-  const [values, setValues] = useState<EnquiryInput>({ name: "", phone: "", ...initial, message: initial.message ?? "" });
+  const [values, setValues] = useState<EnquiryInput>({ name: "", phone: "", message: "", ...initial });
   const [website, setWebsite] = useState(""); // honeypot
   const [errors, setErrors] = useState<EnquiryErrors>({});
   const [status, setStatus] = useState<Status>("idle");

@@ -129,7 +129,7 @@ export const routes: Route[] = [
     clusterParent: null,
     title: "Contact Jtech Sewing Machines | Ask About a Machine",
     description:
-      "Ask Jtech about a sewing machine, support or a trade enquiry. A short form with your name, number and question; asking is not an order and no payment is taken.",
+      "Ask Jtech for a written machine price with delivery, a video demo, support or a trade enquiry. Asking is not an order and no payment is taken at any point.",
     indexable: false,
   },
   {
@@ -170,16 +170,16 @@ export const routes: Route[] = [
     priority: 0.6,
   },
   {
-    // Fictional prototype entries only: keep out of the index until verified locations exist.
+    // F-15: no verified shop yet (PENDING P-11), so the page stays out of the index until one is listed.
     path: "/locations",
-    breadcrumb: "Locations",
-    targetQuery: "jtech sewing machine locations",
+    breadcrumb: "Find a shop",
+    targetQuery: "jtech shop near me",
     intent: "local",
     pageType: "utility",
     clusterParent: null,
-    title: "Jtech Sewing Machine Locations | Sales and Service Points",
+    title: "Find a Jtech Shop Near You | Search by Town or PIN",
     description:
-      "Where to see a Jtech sewing machine or get it serviced. This prototype shows clearly fictional example locations; real locations are awaiting confirmation.",
+      "Search Jtech-confirmed shops by town or PIN and see what each one helps with: machine prices, demos, repairs or supplies. You can also ask Jtech directly.",
     indexable: false,
   },
 

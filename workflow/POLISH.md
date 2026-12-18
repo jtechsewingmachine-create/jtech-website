@@ -14,3 +14,7 @@
 - F-08 QA: not covered by automation: real screen readers, real iOS Safari, forced-colors in WebKit, 768px screenshots.
 - F-12 (pre-existing): `/machines/<unknown>` logs "No route registered" from `generateMetadata` → `seoFor` before `notFound()` runs; status is still 404. Return 404 metadata without throwing.
 - F-12: every page is dynamic now (the `lang` cookie is read in the root layout). Fine at current traffic; when Kannada moves to `/kn/` paths (D-045), pages can be static again.
+- F-14: legacy `F-07-api` "503 … Retry" can fail on WebKit under full-suite load (the name is typed before hydration); passes 24/24 alone. Wait for hydration in `fillValid`.
+- F-14 UI: at 1440px there is empty space between the context card and the contact box (the form card sets the row height).
+- F-15 CR-2: on /locations, help actions (home, repair, supplies, training) go to the legacy support enquiry and drop the typed town. F-17 moves help to v2: carry `&place=` then.
+- F-15: the visitor's Kannada town is matched through a short alias list in `web/lib/shops.ts`. Real listings should carry their Kannada names (P-11).

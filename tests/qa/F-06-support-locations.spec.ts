@@ -21,18 +21,15 @@ test("footer Contact lands on the support contact block", async ({ page }) => {
   await expect(page.locator("#contact")).toBeInViewport();
 });
 
-test("locations: every entry is visibly fictional and routes to a support enquiry", async ({ page }) => {
+// F-15 (D-047): the fictional example locations are gone; /locations is tested in F-15-find-a-shop.spec.ts.
+test("locations: no fictional example remains and the page offers a direct route", async ({ page }) => {
   await page.goto("/locations");
-  await expect(page.getByRole("note")).toContainText("fictional");
-  const items = page.locator(".location-list li");
-  await expect(items).toHaveCount(2);
-  for (const li of await items.all()) {
-    await expect(li).toContainText("Fictional example");
-    await expect(li.getByRole("link", { name: /Ask about service near me/ })).toHaveAttribute("href", "/enquiry?intent=support");
-  }
+  await expect(page.locator("main")).not.toContainText(/fictional|Example Sewing Centre|Example Repair Point/i);
+  await expect(page.getByRole("heading", { name: "No shops are listed yet" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Ask Jtech for a price" })).toBeVisible();
 });
 
-test("locations page is noindex while entries are fictional", async ({ request }) => {
+test("locations page is noindex until verified shops exist", async ({ request }) => {
   const html = await (await request.get("/locations")).text();
   expect(html).toMatch(/<meta name="robots" content="noindex/);
 });

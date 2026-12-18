@@ -198,15 +198,19 @@ test("keyboard: skip link -> home -> machine -> enquiry -> submit -> confirmatio
   await tabTo(page, (e) => e.href.startsWith("/enquiry"));
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/\/enquiry/);
-  await tabTo(page, (e) => e.id === "name");
-  await page.keyboard.type("Asha Keyboard");
-  await tabTo(page, (e) => e.id === "phone");
+  // F-14: the first machine on the home is the embroidery machine, whose asks open the request form v2.
+  await expect(page.getByRole("button", { name: "Check my request" })).toBeEnabled();
+  await tabTo(page, (e) => e.id === "req-place");
+  await page.keyboard.type("Dharwad");
+  await tabTo(page, (e) => e.id === "req-phone");
   await page.keyboard.type("9876543210");
-  await tabTo(page, (e) => e.tag === "SELECT");
-  await page.keyboard.type("General");
-  await tabTo(page, (e) => e.tag === "BUTTON" && /send enquiry/i.test(e.text));
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Space"); // "Call me"
+  await tabTo(page, (e) => e.tag === "BUTTON" && /check my request/i.test(e.text));
   await page.keyboard.press("Enter");
-  await expect(page.getByRole("heading", { name: "Enquiry sent" })).toBeVisible();
+  await tabTo(page, (e) => e.tag === "BUTTON" && /send request/i.test(e.text));
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("heading", { name: "We received your request" })).toBeVisible();
   // focus lands somewhere sensible, not lost on <body>
   expect(await page.evaluate(() => document.activeElement?.tagName)).not.toBe("BODY");
 });

@@ -1,0 +1,47 @@
+{
+  "_note": "Synthetic test fixtures for F-15/F-16. Never real shops. Loaded only through SHOP_FIXTURES on the test server (playwright.config.ts); production never reads this file.",
+  "listings": [
+    {
+      "code": "TST-HUB",
+      "name": "Fixture Demo Site",
+      "town": "Hubballi",
+      "aliases": ["Hubli"],
+      "pins": ["580020"],
+      "area": "Test Road",
+      "capabilities": ["price", "demo", "training"],
+      "visit": true,
+      "checked": "2026-12-01",
+      "active": true
+    },
+    {
+      "code": "TST-SEW",
+      "name": "Fixture Sewing Stockist",
+      "town": "Hubballi",
+      "aliases": ["Hubli"],
+      "pins": ["580020"],
+      "capabilities": ["home", "supplies"],
+      "checked": "2026-12-01",
+      "active": true
+    },
+    {
+      "code": "TST-REP",
+      "name": "Fixture Repair Point",
+      "town": "Dharwad",
+      "pins": ["580001"],
+      "capabilities": ["repair"],
+      "checked": "2026-12-01",
+      "active": true
+    },
+    {
+      "code": "TST-PAUSED",
+      "name": "Fixture Paused Shop",
+      "town": "Gadag",
+      "pins": ["582101"],
+      "capabilities": ["price", "demo"],
+      "visit": true,
+      "checked": "2026-12-01",
+      "active": false
+    }
+  ],
+  "failTowns": ["Failtown"]
+}

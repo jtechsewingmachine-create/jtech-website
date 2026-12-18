@@ -48,22 +48,11 @@ test("every route card maps to the intended enquiry intent and form preselects i
   }
 });
 
-test("locations CTAs reach the enquiry with support intent; support->locations link works", async ({ page }) => {
+test("support->locations link works (F-15: the fictional entries are gone)", async ({ page }) => {
   await page.goto("/support");
   await page.getByRole("link", { name: "View locations" }).click();
   await expect(page).toHaveURL(/\/locations$/);
-  await page.getByRole("link", { name: /Ask about service near me at Example Repair Point B/ }).click();
-  await expect(page).toHaveURL(/\/enquiry\?intent=support$/);
-  await expect(page.getByLabel(/What would you like help with/)).toHaveValue("support");
-});
-
-test("fictional labelling present for all entries and not claiming authorisation", async ({ page }) => {
-  await page.goto("/locations");
-  const t = await page.locator("main").innerText();
-  expect(t.match(/Fictional example/g)?.length).toBe(2);
-  expect(t).toMatch(/not real Jtech locations/);
-  const warranty = page.locator(".location-list li", { hasText: "Authorised warranty service" });
-  await expect(warranty).toHaveCount(0);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Find a Jtech shop near you");
 });
 
 test("#contact direct load: visible below sticky header and focusable", async ({ page }) => {

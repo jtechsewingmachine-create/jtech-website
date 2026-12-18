@@ -2,68 +2,161 @@ import Link from "next/link";
 import { seoFor } from "@/lib/seo";
 import { products, productBySlug } from "@/lib/products";
 import { isIntent } from "@/lib/enquiry";
+import { isSalesIntent, type SalesIntent } from "@/lib/request";
+import { getMessages } from "@/lib/i18n";
 import { EnquiryForm } from "@/components/EnquiryForm";
+import { EnglishOnly } from "@/components/EnglishOnly";
+import { RequestComposer } from "@/components/RequestComposer";
+import { ContactFallback } from "@/components/ContactFallback";
+import { site } from "@/lib/site.config";
+import { visitSite, type Listing } from "@/lib/shops";
 
 const PATH = "/enquiry";
 
 export const metadata = seoFor(PATH);
 
 type Props = {
-  searchParams: Promise<{ model?: string | string[]; intent?: string | string[]; product?: string | string[] }>;
-};
-
-// Bridge until F-14's request form: the embroidery page links here with intent=price|video&product=embroidery.
-// The legacy form has no such intents, so they become a machine enquiry with the ask written in the message.
-const EMBROIDERY_ASKS: Record<string, { what: string; message: string }> = {
-  price: { what: "a written price with delivery", message: "Embroidery machine: please send a written price with delivery to my town." },
-  video: { what: "a video demo", message: "Embroidery machine: I would like a video demo." },
+  searchParams: Promise<{
+    model?: string | string[];
+    intent?: string | string[];
+    product?: string | string[];
+    place?: string | string[];
+    site?: string | string[];
+  }>;
 };
 
 const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? "";
 
+/**
+ * One URL, two forms (CH-002 route map):
+ * - `?intent=price|video|visit&product=embroidery` → the request form v2 (F-14): edit → review → receipt, in
+ *   English or Kannada, sent with the Request API v2 (D-046).
+ * - every other link (`intent=product|support|trade|general`, `?model=`) → the legacy enquiry form, kept
+ *   working and marked English until F-17 moves help requests to v2.
+ */
+/* `&place=` pre-fills the town from the shop search (F-15); `intent=visit&site=CODE` needs a verified visit site. */
 export default async function EnquiryPage({ searchParams }: Props) {
   const q = await searchParams;
+  const rawIntent = first(q.intent);
+  if (first(q.product) === "embroidery" && isSalesIntent(rawIntent)) {
+    // A town carried from the shop search (Q05). Only a plausible length; the form validates it like any typing.
+    const place = first(q.place).trim().slice(0, 55);
+    if (rawIntent !== "visit") return <RequestPage intent={rawIntent} place={place} />;
+    // Visits only for a verified visit site; otherwise say so and offer a video demo (handoff "Demo").
+    const visit = await visitSite(first(q.site).slice(0, 40));
+    return visit ? <RequestPage intent="visit" site={visit} place={place} /> : <RequestPage intent="video" visitOff place={place} />;
+  }
+
   // Untrusted query values: keep only known slugs and intents.
   const product = productBySlug(first(q.model));
-  const rawIntent = first(q.intent);
-  const embAsk =
-    first(q.product) === "embroidery" && Object.hasOwn(EMBROIDERY_ASKS, rawIntent) ? EMBROIDERY_ASKS[rawIntent] : undefined;
-  const intent = embAsk ? "product" : isIntent(rawIntent) ? rawIntent : product ? "product" : "";
+  const intent = isIntent(rawIntent) ? rawIntent : product ? "product" : "";
 
   return (
-    <section className="container section enquiry">
-      <div className="enquiry__intro">
-        <h1>
-          Contact <span className="accent">Jtech</span>
-        </h1>
-        <p className="lede">Ask about machines, trade enquiries or support.</p>
-        <div className="enquiry__summary">
-          <h2 className="h-small">About your enquiry</h2>
-          {embAsk ? (
-            <p>
-              You are asking about the <strong>Jtech embroidery machine</strong>: {embAsk.what}. Add your town
-              or PIN to the message so the team can include delivery.
+    <EnglishOnly>
+      <section className="container section enquiry">
+        <div className="enquiry__intro">
+          <h1>
+            Contact <span className="accent">Jtech</span>
+          </h1>
+          <p className="lede">Ask about machines, trade enquiries or support.</p>
+          <div className="enquiry__summary">
+            <h2 className="h-small">About your enquiry</h2>
+            {product ? (
+              <p>
+                You are asking about the <strong>{product.name}</strong> (demo listing). You can change the
+                machine in the form, or <Link href="/machines">browse all machines</Link>.
+              </p>
+            ) : (
+              <p>
+                You can ask a general or trade question without choosing a machine. To ask about a specific
+                machine, choose it in the form or <Link href="/machines">browse machines</Link>.
+              </p>
+            )}
+            <p className="small">
+              Asking is not an order and no payment is taken. Response times are not yet confirmed.
             </p>
-          ) : product ? (
-            <p>
-              You are asking about the <strong>{product.name}</strong> (demo listing). You can change the
-              machine in the form, or <Link href="/machines">browse all machines</Link>.
-            </p>
-          ) : (
-            <p>
-              You can ask a general or trade question without choosing a machine. To ask about a specific
-              machine, choose it in the form or <Link href="/machines">browse machines</Link>.
-            </p>
-          )}
-          <p className="small">
-            Asking is not an order and no payment is taken. Response times are not yet confirmed.
-          </p>
+          </div>
         </div>
-      </div>
-      <EnquiryForm
-        models={products.map((p) => ({ slug: p.slug, name: p.name }))}
-        initial={{ intent, model: product?.slug ?? "", message: embAsk?.message ?? "" }}
-      />
-    </section>
+        <EnquiryForm
+          models={products.map((p) => ({ slug: p.slug, name: p.name }))}
+          initial={{ intent, model: product?.slug ?? "" }}
+        />
+      </section>
+    </EnglishOnly>
   );
 }
+
+async function RequestPage({
+  intent,
+  place = "",
+  site: where,
+  visitOff,
+}: {
+  intent: SalesIntent;
+  place?: string;
+  site?: Listing;
+  visitOff?: boolean;
+}) {
+  const { locale, t } = await getMessages();
+  const r = t.req;
+  return (
+    <>
+      <nav aria-label="Breadcrumb" className="container breadcrumb">
+        <ol>
+          <li>
+            <Link href="/machines">{t.emb.crumbMachines}</Link>
+          </li>
+          <li>
+            <Link href="/machines/embroidery">{t.emb.crumb}</Link>
+          </li>
+          <li>
+            <span aria-current="page">{r.crumb}</span>
+          </li>
+        </ol>
+      </nav>
+      <section className="container request" aria-labelledby="req-title">
+        <div className="request__intro">
+          <h1 id="req-title">{r.titles[intent]}</h1>
+          <p className="request__lede">{r.ledes[intent]}</p>
+          {visitOff && (
+            <p className="req-note" role="note">
+              {r.visitOff}
+            </p>
+          )}
+          <dl className="req-context">
+            <div>
+              <dt>{r.about}</dt>
+              <dd>
+                {t.emb.title}
+                <span className="req-context__sub">{t.emb.id}</span>
+              </dd>
+            </div>
+            <div>
+              <dt>{r.replyBy}</dt>
+              <dd>{r.jtech}</dd>
+            </div>
+            {/* Last, so on phones it takes its own full row under About / Who will reply (UI-4). */}
+            {where && (
+              <div className="req-context__wide">
+                <dt>{r.where}</dt>
+                <dd>{whereText(where)}</dd>
+              </div>
+            )}
+          </dl>
+        </div>
+        <RequestComposer
+          intent={intent}
+          locale={locale}
+          t={r}
+          machine={t.emb.title}
+          where={where ? whereText(where) : undefined}
+          initialPlace={place}
+        />
+        {/* After the form on phones; under the intro on desktop (grid placement in globals.css). */}
+        <ContactFallback t={r.contact} {...site.contact} />
+      </section>
+    </>
+  );
+}
+
+const whereText = (l: Listing) => `${l.name}, ${l.area ? `${l.area}, ` : ""}${l.town}`;

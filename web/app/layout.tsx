@@ -6,6 +6,7 @@ import { Logo } from "@/components/Logo";
 import { LanguageSwitch } from "@/components/LanguageSwitch";
 import { NavLinks } from "@/components/NavLinks";
 import { LanguageLink } from "@/components/LanguageLink";
+import { RouteFocus } from "@/components/RouteFocus";
 import { Pin } from "@/components/Icons";
 import { mainNav, footerNav } from "@/lib/nav";
 import { getMessages } from "@/lib/i18n";
@@ -79,6 +80,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <main id="main" tabIndex={-1}>
           {children}
         </main>
+        <RouteFocus />
 
         <footer className="site-footer">
           <div className="container site-footer__inner">

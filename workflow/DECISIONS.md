@@ -151,3 +151,29 @@ Format: `## D-001 — <title>` · Date · Feature · Decision · Reason · Docs 
 
 ## D-050 — Brand spelled "Jtech" on the site (open question for the owner)
 2026-12-18 · F-12 · The handoff writes "J-Tech"; the logo, domain, schema and every existing page say "Jtech". Changing the public name is the owner's call, so the site keeps "Jtech" and the question is in the F-12 checkpoint. · Never change a business fact by inference. · — · builder (owner to confirm)
+
+## D-051 — Request form v2 on `/enquiry` by intent; tab-only draft; shared-phone rules
+2026-12-18 · F-14 · `/enquiry?intent=price|video&product=embroidery` renders the new form: edit → review ("Does this look right? Nothing has been sent.") → send → receipt, on one URL (CH-002 route map); every other `/enquiry` link keeps the legacy form, marked English, until F-17 moves help requests to v2. The draft lives in `sessionStorage` (this tab only, never sent anywhere) and is restored only when the URL carries `resume=1`, a flag the page adds itself (never a typed value), so a reload or language switch keeps the draft while a new arrival from a link starts empty. One attempt key per reviewed draft; an unanswered send ("We're checking if your request arrived.") blocks editing and is resolved by resending the same attempt (C08, C09). After success the draft and phone are dropped and only the receipt remains; "Go to the home page" and "Cancel and go home" clear storage and replace the history entry, so Back on a shared phone does not reopen it. The legacy `/enquiry/confirmation` stays for legacy enquiries. A fresh arrival from a link discards this tab's unresolved attempt too: if it reached the API the request still exists and is answered, it just cannot be shown again in this tab (accepted for the shared-phone rule). No phone fallback is shown because no business number is verified yet (U05 open, owner decision). · Handoff UX "Form", "Check and edit", "Submission", "Receipt"; acceptance C03–C10. · Supersedes the D-049 bridge · builder
+
+## D-052 — Business contact number and mock-first working mode (human)
+2026-12-18 · F-14 · Owner gave +91 63619 56388 as the business number ("later it's prone to change"). It lives only in `web/lib/site.config.ts` (`site.contact`) and is shown beside the request form as Call (tel:), WhatsApp (wa.me) and Copy number, with the note that calling or opening WhatsApp does not send the form (handoff U05). Not added to Organization schema until the owner confirms it is final. Owner also set the working mode: keep building the remaining features without waiting; where an API, account or manual setup is missing (WhatsApp Business API, notifications, live migration…), build with mocks or switches and list the gap in `workflow/PENDING.md`; report "done" only when what remains needs the owner. · Owner instruction in chat. · Replaces the per-feature wait for "continue" (checkpoint mode → autopilot with a pending list) · human
+
+## D-053 — Find a shop: in-app directory with no listings yet, town carried into requests, visits only for a verified site
+2026-12-18 · F-15 ·
+- **Directory:** `/locations` is built from a server-only directory (`web/lib/shops.ts`, CH-003) with the handoff's Location fields and separate capabilities: price, demo, home sewing, repair, supplies, training. One never implies another.
+- **Production data:** zero approved listings until the owner confirms shops (PENDING P-11). The fictional examples are removed (D-047 done for locations).
+- **Page states:**
+  - list first;
+  - town/PIN search (GET, no GPS, works without JavaScript);
+  - Hubli/Hubballi and other well-known spelling aliases, shown under one standard name;
+  - "No confirmed shop here yet" with direct price / video / change town; the town is carried into the request as `&place=` (Q05);
+  - a failed lookup ("We couldn't load the shop list… not a sign that there is no shop near you", retry and direct routes, M03);
+  - an invalid entry tied to the field.
+- **Need filter:** a "What do you need?" filter replaces a header-entry chooser; a home-sewing or repair visitor is offered "Ask Jtech for help", never an embroidery quote.
+- **Shop cards:** name, place, capability labels, "Confirm the address and opening time before travelling", and the last-check date. No phone, directions or map: no listing has verified coordinates, and the map stays off.
+- **Visit requests:** offered only from a listing marked as Jtech's verified visit site (`visit: true`). Requests still go to Jtech, and the receipt says to wait for a confirmed time before travelling (Q04). Without such a site, `intent=visit` shows the video-demo form with a note. The API still refuses visits unless `VISIT_REQUESTS=on`.
+- **Machine page:** the Hubballi visit card and "Or see confirmed local shops first" link appear only when the directory has such data.
+- **Deferred:** repeated place names (two towns with one name) need a place list Jtech does not have; for now one name maps to one town.
+
+Sources: handoff UX "List, map and no match", SERVICES §2–3, acceptance Q04, Q05, M01, M03. Supersedes D-028 (fictional locations) · builder
+
