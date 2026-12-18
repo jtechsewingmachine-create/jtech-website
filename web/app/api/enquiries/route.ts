@@ -38,6 +38,10 @@ export async function POST(req: Request) {
     "Content-Type": req.headers.get("content-type") ?? "",
     "X-Client-IP": visitorIp(req),
   };
+  // Request API v2 (D-046): the key selects the v2 contract and makes a resend return the same receipt.
+  // Passed through unchanged; the API validates it. Never logged.
+  const idempotencyKey = req.headers.get("idempotency-key");
+  if (idempotencyKey !== null) headers["Idempotency-Key"] = idempotencyKey.slice(0, 200);
   if (process.env.PROXY_SECRET) headers["X-Proxy-Secret"] = process.env.PROXY_SECRET;
 
   try {

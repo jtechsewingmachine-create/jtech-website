@@ -13,7 +13,7 @@ import (
 
 func newTestServer() (*server, *memoryStore) {
 	st := &memoryStore{}
-	return &server{store: st, limiter: newRateLimiter(5, 10*time.Minute)}, st
+	return &server{store: st, requests: st, limiter: newRateLimiter(5, 10*time.Minute)}, st
 }
 
 func post(s *server, body string, mutate ...func(*http.Request)) *httptest.ResponseRecorder {

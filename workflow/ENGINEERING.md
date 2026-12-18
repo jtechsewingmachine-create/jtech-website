@@ -7,13 +7,14 @@ Merged from `dev_ref/engineering-workflow-kit/ENGINEERING-RECORD.template.md` (v
 - Project: Jtech Sewing Machines public website · repo `jtechsewingmachine-create/jtech-website` · branch `main`.
 - Stage: F-00…F-09 done; the site is live as a noindexed preview (`SITE_ENV=preview`) at https://www.jtechsewingmachines.com. F-10 Launch is blocked on owner content.
 - Deployed: web on Vercel Hobby (project `jtech-website`, root `web`, region sin1); Go API on Render free (Singapore, `render.yaml`); enquiries in Supabase `public.enquiries`. Details: `workflow/handoff/F-09-deploy.md`, D-031, D-038, D-039.
-- Next action: owner supplies real product facts, photos, prices, locations and support terms (launch blockers). No blocking technical decision.
+- Next action: F-11…F-18 implement handoff v1.0 (D-042), one feature per checkpoint. Owner still supplies real product facts, approved photos, locations, a staffed reply contact and support terms (launch blockers).
 
 ## Authoritative inputs and versions
 
 | Input | File and revision (sha256 prefix) | Workstream | Status |
 | --- | --- | --- | --- |
-| Product rules, screens, flows | `dev_ref/wireframe output/jtech-website-handoff.md` + blueprint JSON | Product/UX | Active |
+| Product direction, journeys, services, acceptance (F-11+) | Private `J-Tech-Implementation-Handoff-v1.0.zip` (0700b52f5c21), UX project rev 15, kept outside the repo (D-042) | Product/UX/API | Active, wins for the six reviewed journeys |
+| Product rules, screens, flows | `dev_ref/wireframe output/jtech-website-handoff.md` + blueprint JSON | Product/UX | Active for content rules; journeys superseded by the handoff where they differ |
 | UI reference | `dev_ref/UI ref/` | UI | Active (style only) |
 | Engineering workflow + integration contract | `dev_ref/engineering-workflow-kit/` v0.2, from `Engineering-Workflow-Kit-v0.2.zip` (972f781f7ddb); payload checksums verified 2026-11-30 | Engineering | Active, adapted per D-041 |
 | SEO playbook | `dev_ref/SEO Playbook Google + AI Search.md` = rev104, 2026-11-30 (537bf7b313b8) | SEO | Active |
@@ -62,7 +63,34 @@ Business rules and validation live in Go (D-002, D-006, D-030, D-034). Next.js h
 | Measurement | Search Console weekly report; AI-visibility quarterly; no product analytics installed | `web/monitoring/` |
 | Dependencies | npm + `web/package-lock.json`; Dependabot weekly/monthly; major `@types/node` ignored | Dependabot PRs reviewed 2026-11-24 |
 
+## Route map: existing → handoff v1.0 (screen IDs from UX rev 15)
+
+| Existing | Proposed | Screens | Feature |
+| --- | --- | --- | --- |
+| `/` (single hero, demo range) | `/` two machine choices + garment work + machine help + "Not sure?" kept at `#choosing-help`; `?shop=CODE` shows the introduction prompt | home, intro | F-12, F-16 |
+| `/machines` | kept as the family hub (embroidery, home sewing) | home → emb/sew | F-12/F-17 |
+| — | `/machines/embroidery` (+ `#included` "What to check") | emb, details, price, demo | F-13 |
+| `/machines/stylish-stitcher` | kept (same slug and photos) | white | F-17 |
+| `/machines/demo-model-2`, `/machines/demo-model-3` | 301 → `/machines/traditional` | set | F-17 |
+| — | `/machines/home-sewing`, `/machines/traditional` | sew, set | F-17 |
+| `/enquiry?intent=product\|general\|support\|trade`, `?model=` | kept; new `intent=price\|video\|visit\|help` states (draft → review → receipt on one URL, no step URLs) | direct, video, visit, help, pending | F-14 |
+| `/enquiry/confirmation` | kept for legacy; new receipt shown in place | pending | F-14 |
+| `/locations` (2 fictional entries) | list-first shop finder, no-match / another town; map later | shops, away, map | F-15 |
+| `/support`, `/support#contact` | Machine help: model picker + learn, repair, supplies, design file | care, lessons, repair, supply, design | F-17 |
+| — | `/embroidery-work` (no makers listed yet) | local, none | F-17 |
+| `POST /api/enquiries` | same path; v2 contract when `Idempotency-Key` is sent (D-046) | — | F-11 |
+
 ## Changes and acknowledgements
+
+**CH-002 — Handoff v1.0 implementation, starting with request API v2 (2026-12-18)**
+- Trigger: owner supplied the private J-Tech implementation handoff v1.0 and asked for it to be implemented (D-042).
+- Change: F-11…F-18 above. F-11 adds a v2 request contract on the existing endpoint and an additive table `public.enquiry_requests`; the legacy contract and table are untouched.
+- Affected layers: Go API (validation, store, idempotency), Supabase schema (new table, migration file only, not applied), Next proxy (forwards `Idempotency-Key`), later all public pages, navigation, copy and language.
+- Alternatives: (a) no change — the site keeps one demo flow and fails every handoff journey; (b) replace the legacy contract outright — breaks the live form before F-14 ships; (c) separate endpoint — needs a second proxy route for no gain. Chose v2 beside legacy.
+- Verification: `go test ./...`, `go vet`, `npm run verify`, Playwright; acceptance rows recorded in the private working register.
+- Rollback: revert the feature commit; the new table can stay (additive, unused) or be dropped by the owner. Existing enquiries are untouched.
+- Status: F-11 done 2026-12-18 (migration not applied to Supabase; awaiting owner go-ahead). F-12…F-18 to follow.
+
 
 **CH-001 — Engineering kit v0.2 + SEO starter v4 + playbook rev104 (2026-11-30)**
 - Trigger: owner supplied `dev_ref/new seo 5/`.

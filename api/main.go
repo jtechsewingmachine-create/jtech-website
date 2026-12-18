@@ -18,8 +18,11 @@ import (
 const maxBody = 8 << 10 // 8 KiB: far above a valid enquiry, small enough to shed junk
 
 type server struct {
-	store   Store
-	limiter *rateLimiter
+	store    Store        // legacy enquiries (D-030)
+	requests RequestStore // v2 requests (D-046)
+	limiter  *rateLimiter
+	// visitEnabled turns on Hubballi visit requests (VISIT_REQUESTS=on). Off until a staffed demo site is verified.
+	visitEnabled bool
 	// proxySecret is shared with the Next route handler (web/app/api/enquiries/route.ts). When set, every
 	// request must carry it, and only then is X-Client-IP trusted. Empty = local development.
 	proxySecret string
@@ -66,6 +69,10 @@ func (s *server) clientIP(r *http.Request) string {
 func (s *server) createEnquiry(w http.ResponseWriter, r *http.Request) {
 	if s.proxySecret != "" && !s.fromProxy(r) {
 		writeJSON(w, http.StatusForbidden, map[string]string{"error": "forbidden"})
+		return
+	}
+	if _, v2 := r.Header["Idempotency-Key"]; v2 {
+		s.createRequest(w, r)
 		return
 	}
 	// Every request counts toward the limit, including junk ones.
@@ -131,10 +138,17 @@ func storeFromEnv() Store {
 }
 
 func main() {
+	st := storeFromEnv()
+	rs, ok := st.(RequestStore)
+	if !ok {
+		log.Fatal("store does not support v2 requests")
+	}
 	s := &server{
-		store:       storeFromEnv(),
-		limiter:     newRateLimiter(envInt("RATE_LIMIT", 5), 10*time.Minute),
-		proxySecret: os.Getenv("PROXY_SECRET"),
+		store:        st,
+		requests:     rs,
+		visitEnabled: os.Getenv("VISIT_REQUESTS") == "on",
+		limiter:      newRateLimiter(envInt("RATE_LIMIT", 5), 10*time.Minute),
+		proxySecret:  os.Getenv("PROXY_SECRET"),
 	}
 	if s.proxySecret == "" && os.Getenv("APP_ENV") == "production" {
 		log.Fatal("PROXY_SECRET is required in production")
