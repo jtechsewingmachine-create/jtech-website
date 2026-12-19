@@ -310,7 +310,7 @@ func notifierFromEnv() *notifier {
 	token, phoneID := os.Getenv("WHATSAPP_TOKEN"), os.Getenv("WHATSAPP_PHONE_NUMBER_ID")
 	if token != "" && phoneID != "" {
 		n.sender = cloudSender{
-			endpoint: "https://graph.facebook.com/" + envOr("WHATSAPP_API_VERSION", "v21.0") + "/" + phoneID + "/messages",
+			endpoint: "https://graph.facebook.com/" + envOr("WHATSAPP_API_VERSION", "v25.0") + "/" + phoneID + "/messages",
 			token:    token,
 			lang:     envOr("WHATSAPP_TEMPLATE_LANG", "en"),
 			client:   &http.Client{Timeout: 8 * time.Second},

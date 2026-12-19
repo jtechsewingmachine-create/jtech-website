@@ -95,7 +95,7 @@ The Kannada and Hindi wording is a draft and needs a native reviewer (P-09).
    - `WHATSAPP_TOKEN`: a permanent system-user access token. This is a secret: never commit it.
    - `WHATSAPP_PHONE_NUMBER_ID`: from the Cloud API dashboard.
    - `STAFF_WHATSAPP`: the staff member who gets alerts, for example `91XXXXXXXXXX`.
-   - Optional: `WHATSAPP_API_VERSION` (default `v21.0`) and `WHATSAPP_TEMPLATE_LANG` (default `en`).
+   - Optional: `WHATSAPP_API_VERSION` (default `v25.0`) and `WHATSAPP_TEMPLATE_LANG` (default `en`).
 4. **Add one line to the request form** before switching on (review F-19 CR-2): "If you choose WhatsApp, you'll get an automatic WhatsApp message from Jtech." This goes with the P-10 notice wording.
 5. **Test with an owner-controlled number.** Send one request and check that both messages arrive, then watch the API log for `whatsapp ack failed` or `staff alert failed`.
 6. **After the first real message is confirmed,** change the receipt and form copy to say "You will get a WhatsApp message from Jtech". The site does not claim that today, because nothing is sent yet.
