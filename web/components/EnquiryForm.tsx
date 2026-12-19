@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { focusField } from "@/lib/focusField";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import {
@@ -89,7 +90,7 @@ export function EnquiryForm({
 
   // method=post: a native submit must never put name/number into the URL.
   return (
-    <form className="form" method="post" onSubmit={onSubmit} noValidate aria-describedby="form-notice">
+    <form className="form" method="post" onSubmit={onSubmit} noValidate aria-describedby="form-notice" data-ready={hydrated || undefined}>
       <p id="form-notice" className="notice">
         We use your name and number only to reply to this enquiry. Enquiries are deleted after 90 days.
       </p>
@@ -100,7 +101,9 @@ export function EnquiryForm({
           <ul>
             {errorIds.map((k) => (
               <li key={k}>
-                <a href={`#${k}`}>{errors[k]}</a>
+                <a href={`#${k}`} onClick={(e) => focusField(e, k)}>
+                  {errors[k]}
+                </a>
               </li>
             ))}
           </ul>

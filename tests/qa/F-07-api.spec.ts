@@ -2,6 +2,7 @@ import { test, expect, type Page } from "@playwright/test";
 
 async function fillValid(page: Page) {
   await page.goto("/enquiry?model=stylish-stitcher"); // F-17: the sample listings are retired
+  await page.locator("form[data-ready]").waitFor(); // typed before hydration was lost on WebKit under load (POLISH F-14)
   await page.getByLabel("Name (required)").fill("Asha");
   await page.getByLabel("Contact number (required)").fill("98765 43210");
 }

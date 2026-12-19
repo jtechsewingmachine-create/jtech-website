@@ -26,6 +26,7 @@ Main doc: `dev_ref/wireframe output/jtech-website-handoff.md` (called "Blueprint
 | F-17 | Household + owner-help routes: home-sewing, traditional, Stylish Stitcher; Get embroidery done (empty directory); Machine help tasks; demo-model redirects | F-14 | flow_house, flow_white, flow_local, flow_other, flow_care, flow_lessons, flow_repair, flow_design, flow_callback | `sew`,`set`,`white`,`local`,`none`,`care`,`lessons`,`repair`,`supply`,`design`,`help` | Yes | done | 2026-12-18 |
 | F-18 | Release evidence: acceptance register run, both languages, widths, private-material scan, return report | F-11..F-17 | Handoff QUALITY-AND-RELEASE, acceptance.csv | — | Yes | done | 2026-12-18 |
 | F-19 | Owner answers: WhatsApp acknowledgement + staff alert (mock sender), example embroidery photo, number in schema, live migrations, push | F-18 | D-056, D-057, D-058, `workflow/WHATSAPP.md` | — | Yes | done | 2026-12-19 |
+| F-20 | Polish without owner input: error links focus their field, neutral selected style, favicon.ico, equal phone buttons, hydration-safe test; owner status page | F-19 | `workflow/POLISH.md`, `workflow/STATUS.md` | — | Yes | done | 2026-12-19 |
 
 ## Feature details
 ### F-00 — Project foundation

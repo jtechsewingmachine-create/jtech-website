@@ -2,7 +2,7 @@
 
 The single list of work that is blocked on the owner: decisions, accounts, APIs, content or manual setup. Everything else is built; where a missing piece would block a feature, the feature runs on a mock, a switch or honest "not available yet" copy, and the row says so.
 
-**For a new chat:** read this file after `workflow/FEATURES.md`. Never treat a row here as done until the owner's answer is recorded in the row and in `workflow/DECISIONS.md`. Owner working style (2026-12-18): keep building through the features; mock what is blocked; list it here; report "done" only when everything left is in this file.
+**Owner-facing summary:** `workflow/STATUS.md` (done / on mocks / needed from the owner, in order). **For a new chat:** read this file after `workflow/FEATURES.md`. Never treat a row here as done until the owner's answer is recorded in the row and in `workflow/DECISIONS.md`. Owner working style (2026-12-18): keep building through the features; mock what is blocked; list it here; report "done" only when everything left is in this file.
 
 Last updated: 2026-12-19 (owner answers recorded: D-056, D-057, D-058; F-19 adds WhatsApp on a mock).
 
@@ -20,7 +20,7 @@ Last updated: 2026-12-19 (owner answers recorded: D-056, D-057, D-058; F-19 adds
 
 | # | Needs | Meanwhile | Ref |
 | --- | --- | --- | --- |
-| P-04 | Answered in part: replies go through WhatsApp; an automatic reply first, then a person when the bot hands over. **Still needed:** which staff member's WhatsApp gets the new-request alert (`STAFF_WHATSAPP` on Render), and who that person is. | The API composes the alert after every stored request and logs it (mock). Staff can also read requests in the Supabase table `enquiry_requests` (status, assignee, next action). | D-057 |
+| P-04 | Answered in part: replies go through WhatsApp; an automatic reply first, then a person when the bot hands over. **Still needed:** which staff member's WhatsApp gets the new-request alert (`STAFF_WHATSAPP` on Render), and who that person is. | The alert is built but stays off until `STAFF_WHATSAPP` is set. Then the API composes it after every stored request (logged only until P-05). Staff can also read requests in the Supabase table `enquiry_requests` (status, assignee, next action). | D-057 |
 | P-05 | WhatsApp Business Platform (Cloud API) account: Meta Business account, a registered number, four approved templates (texts in WHATSAPP.md), a permanent access token and the phone-number ID set on Render. Paid per conversation. | **Mock sender**: every acknowledgement and staff alert is composed and logged (the number is masked) but not sent. The site does not tell buyers to expect a WhatsApp message. Setting `WHATSAPP_TOKEN` and `WHATSAPP_PHONE_NUMBER_ID` switches on real sending. | D-057 |
 | P-18 | Reply language after the buyer writes back (owner: "something we have to think about"). Proposed: answer in the language of the buyer's last message, by script; keep the combined reply when unsure. | Nothing to decide until the bot exists; the first message is always English + the PIN's regional language. | D-057 |
 | P-19 | The bot and the handoff to a person: which bot or inbox tool, what the bot may answer, and when it hands over (draft rules in WHATSAPP.md). Needs P-05. | Not built. | D-057 |

@@ -3,21 +3,26 @@
 - F-01: "Sewing Machines" tagline in the logo uses system font; outline to paths if a vector tool becomes available.
 - F-02 UI-3: phone header nav links are tightly spaced at 375px; revisit if a fifth link is ever added.
 - F-02 UI-1: card image treatments are uneven (dark studio photo vs grey "Photo pending") until real photos arrive.
-- F-04 UI-5: Retry / Contact support buttons have unequal widths on phones.
 - F-04 UI-3: detail page for models without photos has a large empty media area on desktop; revisit when photos arrive.
-- F-05: error-summary links jump to a field but don't move focus into the input.
-- F-06 UI-1: support route grid breaks 3+2 at 768px.
-- F-06 UI-4: support contact column has empty space under the button at 1440px.
-- F-06 QA: /locations empty state is only reachable by emptying `web/lib/locations.ts`.
-- F-08 CR-4: no `/favicon.ico` (app/icon.svg + apple-icon cover modern browsers); add one if old-browser 404s show in logs.
 - F-08 UI: apple-icon.png dot renders black, not logo red; regenerate with `brand/shoot.mjs` when the logo is final.
 - F-08 QA: not covered by automation: real screen readers, real iOS Safari, forced-colors in WebKit, 768px screenshots.
 - F-12: every page is dynamic now (the `lang` cookie is read in the root layout). Fine at current traffic; when Kannada moves to `/kn/` paths (D-045), pages can be static again.
-- F-14: legacy `F-07-api` "503 … Retry" can fail on WebKit under full-suite load (the name is typed before hydration); passes 24/24 alone. Wait for hydration in `fillValid`.
 - F-14 UI: at 1440px there is empty space between the context card and the contact box (the form card sets the row height).
-- F-15 CR-2: on /locations, help actions (home, repair, supplies, training) go to the legacy support enquiry and drop the typed town. F-17 moves help to v2: carry `&place=` then.
 - F-15: the visitor's Kannada town is matched through a short alias list in `web/lib/shops.ts`. Real listings should carry their Kannada names (P-11).
-- F-16 UI-4: the selected radio card (red border, pink fill) looks like the error state. Choose a neutral or brand-tinted selected style across all forms at once.
 - F-16 UI-6: shop codes with a hyphen can break across lines in Kannada at 320px; use a non-breaking hyphen or nowrap when real codes are known (P-14).
 - F-17 QA-2: drafts use one tab-only slot (D-051). Opening another help task with `resume=1` discards the earlier draft. Consider one slot per scope with a short expiry if visitors lose drafts in practice.
 - F-18 QA-2: `/machines/demo-model-2/` (trailing slash) takes two hops (Next's 308 to remove the slash, then the 301). It ends at the right page; fold into one hop only if search tools flag it.
+
+## Done 2026-12-19 (F-20 polish)
+- F-04 UI-5: on phones, Retry and Contact support share the row equally.
+- F-05: error-summary links move focus into the field and keep its label in view (`web/lib/focusField.ts`, both forms).
+- F-08 CR-4: `app/favicon.ico` (16/32/48 px, rendered from `app/icon.svg`).
+- F-14: the legacy form marks itself `data-ready` once hydrated; `F-07-api` `fillValid` waits for it.
+- F-16 UI-4: the selected option has an ink border on warm sand. Red is kept for errors only.
+- F-06 UI-1: on tablets the help tasks sit 2 + 2 + 1 (the last one full width).
+- F-20 UI-1: the sticky header's scroll offset matches its two-row height on tablets.
+- Removed as no longer applicable: F-06 UI-4 (the support page was rewritten in F-17); F-06 QA (`lib/locations.ts` was replaced by the shop directory in F-15); F-15 CR-2 (closed by F-17, D-055).
+
+## Waiting on owner content (not polish work)
+F-01 logo copies and tagline font, F-02 UI-1, F-04 UI-3 and F-08 apple-icon wait for the final logo and real photos (PENDING P-06, P-15). F-15 Kannada aliases and F-16 UI-6 wait for real shops (P-11, P-14).
+

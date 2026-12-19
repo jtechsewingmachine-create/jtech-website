@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import type { Locale } from "@/lib/i18n";
 import type { Messages } from "@/lib/messages";
 import { helpScope, NOTE_MAX, type HelpContext } from "@/lib/help";
+import { focusField } from "@/lib/focusField";
 import {
   buildPayload,
   EMPTY_DRAFT,
@@ -498,7 +499,9 @@ export function RequestComposer({
             <ul>
               {errorFields.map((f) => (
                 <li key={f}>
-                  <a href={`#${FIELD_ID[f]}`}>{errorText(f)}</a>
+                  <a href={`#${FIELD_ID[f]}`} onClick={(e) => focusField(e, FIELD_ID[f])}>
+                    {errorText(f)}
+                  </a>
                 </li>
               ))}
             </ul>
