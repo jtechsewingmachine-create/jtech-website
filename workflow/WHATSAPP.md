@@ -71,6 +71,11 @@ Jtech ನವರು ಇಲ್ಲೇ WhatsApp ನಲ್ಲಿ ಉತ್ತರಿ�
 
 The Kannada and Hindi wording is a draft and needs a native reviewer (P-09).
 
+## Setup progress (2026-12-19)
+
+- Done: the Meta developer app "Jtech Website", the business portfolio "Jtech", and a WhatsApp test number with its test messaging account. The IDs are not secret; they are kept outside the repo and added on Render at go-live. The owner's own number is verified as a test recipient, and an inbound "Hi" arrived through the webhook.
+- Blocked: the first template send failed with **131031 "Business Account locked"**. WhatsApp Manager shows "Account restricted: before you can begin messaging, you will need to verify your business". On this account Meta asks for business verification before any sending, even from the test number. Next step: verification with the business owner's documents (STATUS step A2).
+
 ## Going live (owner steps, then one config change)
 
 1. **Get the account.**
