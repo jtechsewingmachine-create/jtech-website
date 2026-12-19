@@ -239,3 +239,12 @@ Sources: handoff UX "Home machines", "Garment work", "Owner help", §2 migration
 - The owner approved applying the two `enquiry_requests` migrations to the live Supabase project and pushing once the changes pass all checks (closes P-01 and P-02 when done).
 - The legacy API's model list dropped `demo-model-2`/`-3`. F-17 retired them from the catalogue, but `knownModels` still listed them. `TestKnownModelsMatchWebCatalogue` caught it once Go's test cache was bypassed (`go test -count=1`). Earlier "go test ok" results for F-17 and F-18 came from the cache.
 · Owner answers in chat, 2026-12-19. · Closes D-050 · human
+
+## D-059 — WhatsApp phase 1: one automatic message and human replies, no bot (human)
+2026-12-19 · after F-20 · Owner's decision after the cost comparison: when a buyer sends a request, their number gets one pre-written WhatsApp message, staff learn there is a new customer, and a person replies by hand. There is no bot for now. Later possibilities are kept in `workflow/WHATSAPP.md` ("Later: possibilities") and not built.
+- **Already built (F-19).** The template acknowledgement goes only when the buyer chose WhatsApp, and the staff alert goes for every request. No code changes; the docs were updated.
+- **Costs (checked 2026-12-19).** Meta bills per delivered message. A utility template costs about ₹0.14 including GST. Replies inside the 24-hour window are free up to 1,000 a month per number, since Meta's change of 1 October 2026. Phase 1 at 100 requests a month is about ₹15–30. India rupee rates come from third-party guides; Meta's rules come from its developer pricing page. Check both against Meta's INR rate card in step A.
+- **Inbox.** Preferred: the WhatsApp Business app on the business number, linked to the API ("coexistence"), at ₹0 a month. Eligibility is checked in step A.
+- **Numbers.** The format is already validated (10-digit Indian mobile, 6–9). Whether a number has WhatsApp cannot be checked beforehand. An undelivered message is not charged, but staff only hear of it once the delivery-status webhook exists (proposed, later item 1).
+· Owner in chat, 2026-12-19. · Defers P-19 · human
+
