@@ -25,6 +25,7 @@ Main doc: `dev_ref/wireframe output/jtech-website-handoff.md` (called "Blueprint
 | F-16 | Shop introduction (`?shop=`), manual recovery, named-shop recipient behind a switch | F-15 | flow_shop; D06, P01 | `intro`, `partner` | Yes | done 2026-12-18 | Off in production (NAMED_SHOPS, P-14) |
 | F-17 | Household + owner-help routes: home-sewing, traditional, Stylish Stitcher; Get embroidery done (empty directory); Machine help tasks; demo-model redirects | F-14 | flow_house, flow_white, flow_local, flow_other, flow_care, flow_lessons, flow_repair, flow_design, flow_callback | `sew`,`set`,`white`,`local`,`none`,`care`,`lessons`,`repair`,`supply`,`design`,`help` | Yes | done | 2026-12-18 |
 | F-18 | Release evidence: acceptance register run, both languages, widths, private-material scan, return report | F-11..F-17 | Handoff QUALITY-AND-RELEASE, acceptance.csv | — | Yes | done | 2026-12-18 |
+| F-19 | Owner answers: WhatsApp acknowledgement + staff alert (mock sender), example embroidery photo, number in schema, live migrations, push | F-18 | D-056, D-057, D-058, `workflow/WHATSAPP.md` | — | Yes | done | 2026-12-19 |
 
 ## Feature details
 ### F-00 — Project foundation
@@ -108,3 +109,9 @@ Rules for all of them: no public price for the embroidery machine anywhere (page
 
 ### F-18 — Release evidence
 - Includes: working acceptance register (private return folder), screenshots 320/390/desktop × English/Kannada, scan of build output for private material and fixtures, filled return report, launch dependency list.
+
+### F-19 — Owner answers of 2026-12-19
+- Includes: buyer acknowledgement on WhatsApp (English plus Kannada or Hindi by PIN; only when WhatsApp was chosen) and a staff alert after every stored v2 request, on a logging mock until the Cloud API is configured; the owner's example embroidery photo on the embroidery page, the machines card and the home card; Organization `telephone`; the two `enquiry_requests` migrations applied to the live project; push.
+- Excludes: the bot, the inbound webhook and the human handoff (they need the WhatsApp account); telling buyers to expect a WhatsApp message (only once real sending works); the reply language after the buyer writes back (P-18).
+- Done when: Go tests cover the language table, opt-in, no resend on replay and the Cloud API payload; the full suite, verify and private scan pass; after deploy, the live API stores a v2 request.
+

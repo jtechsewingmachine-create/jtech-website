@@ -1,9 +1,9 @@
 import Link from "next/link";
+import { Img } from "@/components/Img";
 import { seoFor } from "@/lib/seo";
 import { products } from "@/lib/products";
 import { ProductGrid } from "@/components/ProductCard";
 import { getMessages } from "@/lib/i18n";
-import { StitchArt } from "@/components/StitchArt";
 import { ArrowRight } from "@/components/Icons";
 
 const PATH = "/machines";
@@ -33,8 +33,14 @@ export default async function MachinesPage() {
       <div className="container section section--tight">
         <Link href="/machines/embroidery" className="machine-card machine-card--wide">
           <span className="machine-card__media">
-            <StitchArt uid="list-emb" />
-            <span className="media-tag">{t.tags.art}</span>
+            <Img
+              src="/images/embroidery-machine-front.webp"
+              alt={t.emb.cardAlt}
+              width={1536}
+              height={1152}
+              sizes="(max-width: 40rem) 100vw, 400px"
+            />
+            <span className="media-tag">{t.tags.photo}</span>
           </span>
           <span className="machine-card__body">
             <span className="eyebrow">{l.embEyebrow}</span>

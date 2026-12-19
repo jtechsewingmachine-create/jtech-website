@@ -2,7 +2,7 @@ import Link from "next/link";
 import { seoFor, breadcrumbJsonLd } from "@/lib/seo";
 import { getMessages } from "@/lib/i18n";
 import { ShopIntro } from "@/components/ShopIntro";
-import { StitchArt } from "@/components/StitchArt";
+import { Img } from "@/components/Img";
 import { FocusOnHash } from "@/components/FocusOnHash";
 import { ArrowRight, Check, Doc, Store, Video } from "@/components/Icons";
 import { firstVisitSite, lookupShops } from "@/lib/shops";
@@ -14,9 +14,8 @@ export const metadata = seoFor(PATH);
 /**
  * Embroidery machine (handoff screens `emb`, `details`, `demo`; D03).
  * Private quote only: no price, starting price, offer schema, cart or EMI anywhere on this page or in its
- * data. Photos are held for approval (D-043), so the proof panel is a labelled illustration plus a route to
- * a video demo. The Hubballi visit and the local-shop link appear only when the shop directory has a verified
- * visit site or price shop (F-15); until then the visit card says it is not open and Jtech replies directly.
+ * data. The hero is the owner's example photo (D-056), labelled as such, with a route to a video demo.
+ * The Hubballi visit and the local-shop link appear only when the shop directory has a verified visit site or price shop (F-15); until then the visit card says it is not open and Jtech replies directly.
  */
 type Props = { searchParams: Promise<{ shop?: string | string[] }> };
 
@@ -44,16 +43,23 @@ export default async function EmbroideryMachinePage({ searchParams }: Props) {
         </ol>
       </nav>
 
-      <section className="container product-hero" aria-labelledby="emb-title">
+      <section className="container product-hero product-hero--photo" aria-labelledby="emb-title">
         <figure className="product-hero__media">
-          <div className="art-frame">
-            <StitchArt uid="emb-hero" label={e.artLabel} />
+          <div className="art-frame art-frame--photo">
+            <Img
+              src="/images/embroidery-machine-front.webp"
+              alt={e.photoAlt}
+              width={1536}
+              height={1152}
+              sizes="(max-width: 64rem) 100vw, 560px"
+              priority
+            />
             <span className="media-tag" aria-hidden="true">
-              {t.tags.art}
+              {t.tags.photo}
             </span>
           </div>
           <figcaption>
-            <strong>{e.photoPending}</strong> {e.photoPendingNote}
+            <strong>{e.photoCaption}</strong> {e.photoNote}
           </figcaption>
         </figure>
 

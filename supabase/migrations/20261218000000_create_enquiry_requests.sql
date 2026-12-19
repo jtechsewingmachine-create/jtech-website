@@ -1,7 +1,7 @@
 -- Guest requests from request API v2 (D-044, D-046). Additive: public.enquiries is untouched.
 -- Written only by the Go API with the server-side secret key; never readable from browsers.
 -- During the pilot the Supabase dashboard is the protected staff work list (status, assignee, next_action).
--- NOT YET APPLIED to the live project: needs the owner's go-ahead (CH-002).
+-- Applied to the live project on 2026-12-19 with the owner's go-ahead (D-058, CH-006).
 
 create table public.enquiry_requests (
   id                  uuid primary key default gen_random_uuid(),

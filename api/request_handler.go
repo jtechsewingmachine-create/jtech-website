@@ -108,11 +108,20 @@ func (s *server) createRequest(w http.ResponseWriter, r *http.Request) {
 
 	for attempt := 0; attempt < 3; attempt++ {
 		ref := newReference()
-		err = s.requests.InsertRequest(r.Context(), StoredRequest{CleanRequest: clean, Reference: ref, KeyHash: kh, Fingerprint: fp})
+		row := StoredRequest{CleanRequest: clean, Reference: ref, KeyHash: kh, Fingerprint: fp}
+		err = s.requests.InsertRequest(r.Context(), row)
 		switch {
 		case err == nil:
 			log.Printf("request saved: intent=%s locale=%s", clean.Intent, clean.Locale) // no personal data
 			writeJSON(w, http.StatusCreated, Receipt{Reference: ref, State: "received", Recipient: clean.Recipient, Reply: clean.Reply})
+			// Only a newly stored request notifies; a replay (200) or a concurrent loser never sends twice.
+			if s.notify != nil {
+				run := s.background
+				if run == nil {
+					run = func(f func()) { go f() }
+				}
+				run(func() { s.notify.requestStored(row) })
+			}
 			return
 		case errors.Is(err, errDuplicateRef):
 			continue // 1 in 2^40 per row: draw another reference

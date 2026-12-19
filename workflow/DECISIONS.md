@@ -218,3 +218,24 @@ Sources: handoff UX "Shop-originated entry", SERVICES §2–4, decisions D06/P01
 
 Sources: handoff UX "Home machines", "Garment work", "Owner help", §2 migration table; SERVICES `intent`; acceptance Q07, Q08, Q10, Q12–Q15, U06 · builder
 
+
+## D-056 — Owner's embroidery photo published as an example photo (human)
+2026-12-19 · F-19 · Owner: "currently just take example of the embroidery photo … we are just mocking it and making it work, and after that we'll go for perfection". Handoff photo 6524 (front view, red sample cloth; no people, no serial plate, no location metadata) is published as `web/public/images/embroidery-machine-front.webp`. It is re-encoded with all metadata stripped (only the colour profile was present) and renamed so the handoff file name is not public. It replaces the stitch illustration on the embroidery page hero (priority image, full alt text), the `/machines` card and the home card (decorative, `alt=""`, the link names the machine). The tag reads "Example photo" and the caption says more photos will follow, so the page does not present it as a full photo set. The unused `StitchArt` component is removed. The other 18 handoff images stay held. · Owner instruction in chat; handoff 04-Assets README (check people, edges, private details). · Supersedes D-043 for this one photo · human
+
+## D-057 — WhatsApp is the reply channel: automatic acknowledgement + staff alert, on a mock sender until the API exists (human)
+2026-12-19 · F-19 · Owner answers: WhatsApp (familiar to Indian buyers, and a bot and a person can share it later); every request gets an automatic reply, and when the bot decides a person is needed the conversation goes to a person on WhatsApp. The language follows the buyer's PIN code, not the IP address: English always, plus Kannada for Karnataka or Hindi for Hindi-speaking states, combined in one message.
+- **Built:** after a v2 request is stored (201 only), the API composes a buyer acknowledgement and a staff alert (`api/notify.go`). They are sent in the background and never affect the receipt. A replay or a refused request sends nothing.
+- **Opt-in:** the acknowledgement goes only to buyers who chose WhatsApp as the reply channel. A buyer who chose "Call" gets no WhatsApp message (WhatsApp's opt-in rule; their own choice). Staff are alerted for every request.
+- **Language rule:** the PIN's first two digits decide (Karnataka 56–59; the Hindi-speaking states listed in `workflow/WHATSAPP.md`). Without a PIN, a known Karnataka town adds Kannada. Otherwise a buyer who used the site in Kannada gets Kannada; anyone else gets English only (Marathi, Tamil… were not asked for).
+- **Sender:** a logging mock by default (the number is masked; the full text is printed outside production only). The Cloud API sender is coded and tested against a local server only, and switches on when `WHATSAPP_TOKEN` and `WHATSAPP_PHONE_NUMBER_ID` are set. Templates and setup steps: `workflow/WHATSAPP.md`.
+- **Not built:** the bot, the inbound webhook and the handoff to a person (they need the account). The site does not yet tell buyers to expect a WhatsApp message, because nothing is sent.
+- **Open:** which language to use after the buyer writes back (owner: "something we have to think about"). The proposed default is in WHATSAPP.md, as PENDING P-18.
+· Owner answers in chat, 2026-12-19. · Replaces "no notifications" in D-039 for v2 requests · human (rules) + builder (opt-in, fallbacks)
+
+## D-058 — Owner confirmations: number final, "Jtech", public machine name, migrations and push approved (human)
+2026-12-19 · F-19 ·
+- The business number +91 63619 56388 is confirmed. It now also appears as `telephone` in the Organization schema (it is shown on the request page), from the same `site.contact` source.
+- The brand is spelled "Jtech" (closes D-050). The public machine name is "Jtech embroidery machine" (closes P-07).
+- The owner approved applying the two `enquiry_requests` migrations to the live Supabase project and pushing once the changes pass all checks (closes P-01 and P-02 when done).
+- The legacy API's model list dropped `demo-model-2`/`-3`. F-17 retired them from the catalogue, but `knownModels` still listed them. `TestKnownModelsMatchWebCatalogue` caught it once Go's test cache was bypassed (`go test -count=1`). Earlier "go test ok" results for F-17 and F-18 came from the cache.
+· Owner answers in chat, 2026-12-19. · Closes D-050 · human

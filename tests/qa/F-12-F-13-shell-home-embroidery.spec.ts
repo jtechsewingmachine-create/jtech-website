@@ -18,9 +18,9 @@ test.describe("home", () => {
     expect(links).toEqual(["/machines/embroidery", "/machines/home-sewing", "/embroidery-work", "/support"]); // F-17: sewing card → home sewing choice
   });
 
-  test("the illustration is always tagged as an illustration, the photo as a studio image", async ({ page }) => {
+  test("the embroidery photo is tagged as an example photo, the white machine as a studio image", async ({ page }) => {
     await page.goto("/");
-    await expect(page.locator(".machine-card--emb .media-tag")).toHaveText("Illustration");
+    await expect(page.locator(".machine-card--emb .media-tag")).toHaveText("Example photo");
     await expect(page.locator(".machine-card--sew .media-tag")).toHaveText("Studio image");
   });
 
@@ -166,11 +166,13 @@ test.describe("embroidery machine page (F-13)", () => {
     }
   });
 
-  test("the illustration says it is not a photo of the machine", async ({ page }) => {
+  test("the hero photo is described, loaded and labelled as an example (D-056)", async ({ page }) => {
     await page.goto("/machines/embroidery");
-    const art = page.locator(".art-frame svg[role=img]");
-    await expect(art).toHaveAttribute("aria-label", /illustration/i);
-    await expect(page.locator(".product-hero__media figcaption")).toContainText("waiting for approval");
+    const img = page.locator(".art-frame--photo img");
+    await expect(img).toHaveAttribute("alt", /Jtech embroidery machine/);
+    expect(await img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true);
+    await expect(page.locator(".art-frame--photo .media-tag")).toHaveText("Example photo");
+    await expect(page.locator(".product-hero__media figcaption")).toContainText("An example photo");
   });
 
   test("the shop visit is shown as unavailable, never as a link", async ({ page }) => {

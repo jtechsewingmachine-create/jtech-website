@@ -56,7 +56,9 @@ func TestQAForbiddenRequestsDoNotConsumeLimit(t *testing.T) {
 
 func TestQAClientIPOnlyHonouredWithSecretAndMustParse(t *testing.T) {
 	s := qaServer(1, "k")
-	ok := func(ip string) int { return qaPost(s, "1.1.1.1", map[string]string{"X-Proxy-Secret": "k", "X-Client-IP": ip, "X-Forwarded-For": "6.6.6.6"}) }
+	ok := func(ip string) int {
+		return qaPost(s, "1.1.1.1", map[string]string{"X-Proxy-Secret": "k", "X-Client-IP": ip, "X-Forwarded-For": "6.6.6.6"})
+	}
 	if ok("5.5.5.5") != 201 || ok("7.7.7.7") != 201 { // distinct visitors get distinct buckets; XFF never used
 		t.Fatal("distinct X-Client-IP should be distinct buckets")
 	}

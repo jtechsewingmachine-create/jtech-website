@@ -29,6 +29,11 @@ type server struct {
 	// proxySecret is shared with the Next route handler (web/app/api/enquiries/route.ts). When set, every
 	// request must carry it, and only then is X-Client-IP trusted. Empty = local development.
 	proxySecret string
+	// notify sends the WhatsApp acknowledgement and staff alert after a new v2 request is stored (F-19).
+	// nil = off (tests); main sets the Cloud API sender when configured, else the logging mock.
+	notify *notifier
+	// background runs notification work; tests swap it to run inline.
+	background func(func())
 }
 
 func (s *server) routes() *http.ServeMux {
@@ -153,6 +158,7 @@ func main() {
 		namedShops:   os.Getenv("NAMED_SHOPS") == "on",
 		limiter:      newRateLimiter(envInt("RATE_LIMIT", 5), 10*time.Minute),
 		proxySecret:  os.Getenv("PROXY_SECRET"),
+		notify:       notifierFromEnv(),
 	}
 	if s.proxySecret == "" && os.Getenv("APP_ENV") == "production" {
 		log.Fatal("PROXY_SECRET is required in production")

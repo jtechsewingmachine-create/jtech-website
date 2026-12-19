@@ -1697,6 +1697,13 @@ main:has(> .how:last-child) + .site-footer {
   height: 100%;
 }
 
+.art-frame--photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
 .product-hero__media figcaption {
   margin-top: 0.75rem;
   color: var(--muted);
@@ -3002,4 +3009,21 @@ span.link-arrow::after {
   margin: 0 0 1rem;
   color: var(--muted);
   font-size: 0.9375rem;
+}
+
+/* F-19 UI-1: with a real photo, phones and tablets see the machine first, in a wider crop so the title and
+   the price button stay close below it. */
+@media (max-width: 56rem) {
+  .product-hero--photo .product-hero__info {
+    order: 0;
+  }
+
+  .product-hero--photo .art-frame--photo {
+    aspect-ratio: 16 / 10;
+  }
+
+  .product-hero--photo .product-hero__media figcaption {
+    margin-top: 0.5rem;
+    font-size: 0.875rem;
+  }
 }

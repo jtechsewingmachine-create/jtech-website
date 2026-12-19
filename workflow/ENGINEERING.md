@@ -82,6 +82,15 @@ Business rules and validation live in Go (D-002, D-006, D-030, D-034). Next.js h
 
 ## Changes and acknowledgements
 
+**CH-006 — WhatsApp notifications after a stored request; example embroidery photo; live migrations; push (2026-12-19, F-19)**
+- Trigger: the owner's answers of 2026-12-19 (D-056, D-057, D-058).
+- Change: the Go API gains a background notifier (`api/notify.go`): buyer acknowledgement plus staff alert, with the language from the PIN. It runs on a logging mock by default; the Cloud API sender switches on by env. Three pages use the owner's example photo instead of the illustration. Organization schema gains `telephone`. Both `enquiry_requests` migrations are applied to the live project, then the local commits since F-11 are pushed (auto-deploy).
+- Affected layers: Go API (new outbound dependency: graph.facebook.com, only when configured), Render env (optional new vars), public pages and image assets, sitemap unchanged, Supabase schema (additive table).
+- Alternatives: (a) no change — requests are stored and nobody is told; (b) send from the web app — that would put the sending secret in a second service; (c) a hosted bot vendor now — that needs the account anyway, and locks the bot in before the owner chooses one. Chose an API-side notifier behind an interface.
+- Verification: `go test -count=1 ./...` (language table, opt-in, replay sends nothing, template payload), full Playwright, `npm run verify`, private release scan, and a post-deploy smoke test of a live v2 request.
+- Rollback: revert the commit. Unset the WhatsApp env vars to return to the mock. The table is additive and can stay.
+- Status: done 2026-12-19. Migrations applied 2026-12-19. Reviews: code 2 Medium + 3 Low, UI 1 Medium + 2 Low, QA 1 Medium + 2 Low; every Medium fixed, no Critical or High.
+
 **CH-002 — Handoff v1.0 implementation, starting with request API v2 (2026-12-18)**
 - Trigger: owner supplied the private J-Tech implementation handoff v1.0 and asked for it to be implemented (D-042).
 - Change: F-11…F-18 above. F-11 adds a v2 request contract on the existing endpoint and an additive table `public.enquiry_requests`; the legacy contract and table are untouched.

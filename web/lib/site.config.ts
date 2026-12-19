@@ -34,9 +34,9 @@ export const site = {
   },
 
   /**
-   * Business contact given by the owner on 2026-12-18 ("later it's prone to change"): change it here only.
-   * Plain tel: and wa.me links; there is no WhatsApp Business API, so opening a chat is not proof of contact
-   * (workflow/PENDING.md). Not in Organization schema until the owner confirms it is final.
+   * Business contact given by the owner on 2026-12-18 and confirmed on 2026-12-19 (D-058). It may still
+   * change later: change it here only. Plain tel: and wa.me links; opening a chat is not proof of contact.
+   * Also the Organization schema's telephone (lib/seo.ts).
    */
   contact: {
     phoneE164: "+916361956388",

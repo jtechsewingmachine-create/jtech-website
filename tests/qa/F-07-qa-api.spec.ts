@@ -89,7 +89,8 @@ for (const [label, url] of [["proxy", PROXY], ["direct", DIRECT]] as const) {
       const s = async (o: object) => (await request.post(url, { data: { ...ok, ...o } })).status();
       expect(await s({ intent: "General" })).toBe(400);
       expect(await s({ intent: "' OR 1=1 --" })).toBe(400);
-      expect(await s({ model: "demo-model-2" })).toBe(201);
+      expect(await s({ model: "stylish-stitcher" })).toBe(201);
+      expect(await s({ model: "demo-model-2" })).toBe(400); // retired in F-17; API list follows the catalogue
       expect(await s({ model: "nope" })).toBe(400);
       expect(await s({ model: "../etc/passwd" })).toBe(400);
       expect(await s({ name: `<script>alert(1)</script>'; DROP TABLE enquiries;--`, message: "' OR 1=1 --" })).toBe(201);

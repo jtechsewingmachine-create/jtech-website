@@ -117,6 +117,7 @@ export function siteJsonLd() {
       ? { foundingDate: site.organization.foundingDate }
       : {}),
     logo: absoluteUrl(site.organization.logo),
+    telephone: site.contact.phoneE164, // confirmed by the owner (D-058); shown on the request page
     ...(site.organization.sameAs.length
       ? { sameAs: site.organization.sameAs }
       : {}),

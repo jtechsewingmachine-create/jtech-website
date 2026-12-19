@@ -214,9 +214,12 @@ test.describe("keyboard", () => {
     await back.focus();
     await page.keyboard.press("Enter");
     await expect(page).toHaveURL(/#emb-title$/);
+    // Smooth scrolling: wait for the jump to settle (F-19 put the photo above the title on mobile).
+    await expect
+      .poll(() => page.evaluate(() => Math.round(document.getElementById("emb-title")!.getBoundingClientRect().top)))
+      .toBeLessThan(400);
     const y = await page.evaluate(() => document.getElementById("emb-title")!.getBoundingClientRect().top);
     expect(y).toBeGreaterThanOrEqual(-1);
-    expect(y).toBeLessThan(400);
   });
 
   test("same hash clicked twice still re-focuses the heading", async ({ page }) => {

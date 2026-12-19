@@ -4,32 +4,34 @@ The single list of work that is blocked on the owner: decisions, accounts, APIs,
 
 **For a new chat:** read this file after `workflow/FEATURES.md`. Never treat a row here as done until the owner's answer is recorded in the row and in `workflow/DECISIONS.md`. Owner working style (2026-12-18): keep building through the features; mock what is blocked; list it here; report "done" only when everything left is in this file.
 
-Last updated: 2026-12-18 (F-11…F-18 done; everything left below needs the owner).
+Last updated: 2026-12-19 (owner answers recorded: D-056, D-057, D-058; F-19 adds WhatsApp on a mock).
 
-## Before the next deploy (order matters)
+## Done with the owner's go-ahead (kept for the record)
 
-| # | Needs | Why it blocks | Meanwhile | Ref |
-| --- | --- | --- | --- | --- |
-| P-01 | Owner go-ahead to apply `supabase/migrations/20261218000000_create_enquiry_requests.sql` and `20261218010000_enquiry_requests_named_shop.sql` (in that order) to the live Supabase project | The new request form (F-14) writes to `public.enquiry_requests`. Pushing the code before the table exists makes every live price/video request fail ("We're checking…"). | Local and tests use the API's in-memory store. Nothing is pushed. | D-044, D-046 |
-| P-02 | Owner go-ahead to push to GitHub (auto-deploys Vercel + Render) | All work since F-11 is in local commits only. Before the push: full Playwright suite, `npm run verify`, `go test`, and the private release scan kept in the owner's return folder (F-18). | Commits stay local. | F-11…F-18 |
+| # | Was | Resolved |
+| --- | --- | --- |
+| P-01 | Apply the two `enquiry_requests` migrations to the live Supabase | Applied 2026-12-19 (`create_enquiry_requests`, `enquiry_requests_named_shop`). RLS on, no browser access, 90-day job scheduled. D-058 |
+| P-02 | Push to GitHub (auto-deploys Vercel + Render) | Approved 2026-12-19 "after the proper changes". Before every push: full Playwright suite, `npm run verify`, `go test -count=1 ./...`, and the private release scan in the owner's return folder. D-058 |
+| P-03 | Confirm the business number | Confirmed 2026-12-19: +91 63619 56388 (may change later; one source, `web/lib/site.config.ts`). Now also in the Organization schema. D-058 |
+| P-07 | Public machine name | "Jtech embroidery machine". D-058 |
+| P-08 | Brand spelling | "Jtech". D-058 |
 
-## Contact and replies
+## Contact and replies (WhatsApp: `workflow/WHATSAPP.md`)
 
 | # | Needs | Meanwhile | Ref |
 | --- | --- | --- | --- |
-| P-03 | Confirm the business number is final. Given 2026-12-18: **+91 63619 56388**, "prone to change". | Used on the request page as call / WhatsApp / copy (U05). One source: `web/lib/site.config.ts` → `site.contact`. Not in Organization schema until confirmed. | D-052 |
-| P-04 | Who replies to requests, by when, and how staff are told a request arrived (WhatsApp Business API, SMS, email…). Needs an account and API keys. | No notifications. Requests are stored and staff read them in the Supabase table (status, assignee, next action). The site never says how fast anyone replies. | D-039, D-044 |
-| P-05 | WhatsApp Business API (if wanted) for automatic replies or confirmations to buyers | Plain `wa.me` and `tel:` links only; the page says opening them does not send the form. | D-052 |
+| P-04 | Answered in part: replies go through WhatsApp; an automatic reply first, then a person when the bot hands over. **Still needed:** which staff member's WhatsApp gets the new-request alert (`STAFF_WHATSAPP` on Render), and who that person is. | The API composes the alert after every stored request and logs it (mock). Staff can also read requests in the Supabase table `enquiry_requests` (status, assignee, next action). | D-057 |
+| P-05 | WhatsApp Business Platform (Cloud API) account: Meta Business account, a registered number, four approved templates (texts in WHATSAPP.md), a permanent access token and the phone-number ID set on Render. Paid per conversation. | **Mock sender**: every acknowledgement and staff alert is composed and logged (the number is masked) but not sent. The site does not tell buyers to expect a WhatsApp message. Setting `WHATSAPP_TOKEN` and `WHATSAPP_PHONE_NUMBER_ID` switches on real sending. | D-057 |
+| P-18 | Reply language after the buyer writes back (owner: "something we have to think about"). Proposed: answer in the language of the buyer's last message, by script; keep the combined reply when unsure. | Nothing to decide until the bot exists; the first message is always English + the PIN's regional language. | D-057 |
+| P-19 | The bot and the handoff to a person: which bot or inbox tool, what the bot may answer, and when it hands over (draft rules in WHATSAPP.md). Needs P-05. | Not built. | D-057 |
+| P-10 | Final privacy/response notice wording and retention (versions `response-en-v1`, `response-kn-v1`; 90-day deletion). Once WhatsApp sends for real, the notice should say an automatic WhatsApp message follows. | The form shows "We use your number only to reply to this request. Requests are deleted after 90 days." | F-11 |
 
 ## Content and facts
 
 | # | Needs | Meanwhile | Ref |
 | --- | --- | --- | --- |
-| P-06 | Which embroidery photos may be published (handoff `04-Assets`, all "hold for review"). The repo is public. | An SVG illustration labelled "Illustration, not a photo of this machine or its work". | D-043 |
-| P-07 | The embroidery machine's public name and identification wording | "Jtech embroidery machine" + "12-needle embroidery machine". | F-13 |
-| P-08 | Brand spelling on the site: "Jtech" or "J-Tech" | "Jtech" everywhere (logo, domain, schema). | D-050 |
-| P-09 | A local Kannada speaker to review all Kannada copy (especially price, permission, coverage, confirmation) | Kannada is a draft switch by cookie; no `/kn/` URLs or hreflang. | D-045 |
-| P-10 | Final privacy/response notice wording and retention (versions `response-en-v1`, `response-kn-v1`; 90-day deletion) | The form shows "We use your number only to reply to this request. Requests are deleted after 90 days." | F-11 |
+| P-06 | Final embroidery photos. The owner approved using one example photo for now (2026-12-19). | Handoff photo 6524 (stripped, renamed) is on the embroidery page, the machines card and the home card, tagged "Example photo". The other 18 handoff images stay held. The machine head in the photo carries the printed label "Japanese Technology": the site text makes no origin claim; confirm the label is accurate before final photos (F-19 QA-3). | D-056 |
+| P-09 | A local Kannada speaker to review all Kannada copy (especially price, permission, coverage, confirmation), and a Hindi speaker for the Hindi WhatsApp text | Kannada is a draft switch by cookie; no `/kn/` URLs or hreflang. The Kannada and Hindi WhatsApp texts in `api/notify.go` are drafts. | D-045, D-057 |
 
 ## Shops and visits (F-15)
 

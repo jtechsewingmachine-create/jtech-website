@@ -3,7 +3,6 @@ import { seoFor } from "@/lib/seo";
 import { getMessages } from "@/lib/i18n";
 import { ShopIntro } from "@/components/ShopIntro";
 import { Img } from "@/components/Img";
-import { StitchArt } from "@/components/StitchArt";
 import { FocusOnHash } from "@/components/FocusOnHash";
 import { ArrowRight, Needle, Pin, Tool, Phone } from "@/components/Icons";
 
@@ -47,8 +46,15 @@ export default async function Home({ searchParams }: Props) {
               <li>
                 <Link href="/machines/embroidery" className="machine-card machine-card--emb">
                   <span className="machine-card__media">
-                    <StitchArt uid="home-emb" />
-                    <span className="media-tag">{tag.art}</span>
+                    <Img
+                      src="/images/embroidery-machine-front.webp"
+                      alt={t.emb.cardAlt}
+                      width={1536}
+                      height={1152}
+                      sizes="(max-width: 40rem) 40vw, (max-width: 64rem) 45vw, 360px"
+                      priority
+                    />
+                    <span className="media-tag">{tag.photo}</span>
                   </span>
                   <span className="machine-card__body">
                     <span className="machine-card__title">{h.emb.title}</span>

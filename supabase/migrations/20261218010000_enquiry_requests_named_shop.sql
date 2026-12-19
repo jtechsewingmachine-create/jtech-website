@@ -1,6 +1,6 @@
 -- F-16: a price request may go to J-Tech and one named shop, with the buyer's explicit permission (D-054).
--- Additive to 20261218000000_create_enquiry_requests.sql. NOT YET APPLIED: apply together with it after the
--- owner's go-ahead (PENDING P-01). The website sends named-shop requests only when NAMED_SHOPS=on.
+-- Additive to 20261218000000_create_enquiry_requests.sql. Applied to the live project on 2026-12-19 (D-058).
+-- The website sends named-shop requests only when NAMED_SHOPS=on.
 
 alter table public.enquiry_requests
   drop constraint enquiry_requests_recipient_type_check;

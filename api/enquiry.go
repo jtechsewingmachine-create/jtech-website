@@ -19,7 +19,7 @@ const (
 var intents = map[string]bool{"general": true, "product": true, "support": true, "trade": true}
 
 // knownModels are the catalogue slugs the form may send.
-var knownModels = map[string]bool{"stylish-stitcher": true, "demo-model-2": true, "demo-model-3": true}
+var knownModels = map[string]bool{"stylish-stitcher": true} // demo-model-2/3 retired in F-17 (301 to /machines/traditional)
 
 var (
 	phonePattern = regexp.MustCompile(`^(?:\+?91|0)?([2-9]\d{9})$`)
