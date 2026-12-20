@@ -12,6 +12,7 @@
 - F-16 UI-6: shop codes with a hyphen can break across lines in Kannada at 320px; use a non-breaking hyphen or nowrap when real codes are known (P-14).
 - F-17 QA-2: drafts use one tab-only slot (D-051). Opening another help task with `resume=1` discards the earlier draft. Consider one slot per scope with a short expiry if visitors lose drafts in practice.
 - F-18 QA-2: `/machines/demo-model-2/` (trailing slash) takes two hops (Next's 308 to remove the slash, then the 301). It ends at the right page; fold into one hop only if search tools flag it.
+- F-21 UI-2: at 320px in Kannada the "Example photo" tag wraps to two lines on the small home tile. Shorten the Kannada tag, or hide tags under 22rem, once real photos replace the examples (P-15).
 
 ## Done 2026-12-19 (F-20 polish)
 - F-04 UI-5: on phones, Retry and Contact support share the row equally.

@@ -21,6 +21,7 @@ export default async function Home({ searchParams }: Props) {
   const { t } = await getMessages();
   const h = t.home;
   const tag = t.tags;
+  const [brand, ...rest] = h.title.split(" ");
 
   return (
     <>
@@ -36,7 +37,10 @@ export default async function Home({ searchParams }: Props) {
                 <span className="place__note"> · {h.placeNote}</span>
               </span>
             </p>
-            <h1 id="home-title">{h.title}</h1>
+            <h1 id="home-title">
+              {/* "Jtech" stays white; the rest (sewing machines / ಹೊಲಿಗೆ ಮಷಿನ್‌ಗಳು) takes the red accent. */}
+              {brand} <span className="accent">{rest.join(" ")}</span>
+            </h1>
             <p className="home-hero__lede">{h.lede}</p>
           </div>
 

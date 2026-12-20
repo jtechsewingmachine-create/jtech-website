@@ -27,6 +27,7 @@ Main doc: `dev_ref/wireframe output/jtech-website-handoff.md` (called "Blueprint
 | F-18 | Release evidence: acceptance register run, both languages, widths, private-material scan, return report | F-11..F-17 | Handoff QUALITY-AND-RELEASE, acceptance.csv | — | Yes | done | 2026-12-18 |
 | F-19 | Owner answers: WhatsApp acknowledgement + staff alert (mock sender), example embroidery photo, number in schema, live migrations, push | F-18 | D-056, D-057, D-058, `workflow/WHATSAPP.md` | — | Yes | done | 2026-12-19 |
 | F-20 | Polish without owner input: error links focus their field, neutral selected style, favicon.ico, equal phone buttons, hydration-safe test; owner status page | F-19 | `workflow/POLISH.md`, `workflow/STATUS.md` | — | Yes | done | 2026-12-19 |
+| F-21 | Homepage showcase: dark stage hero and header, red accent in the title, numbered machine tiles (hover only, no rotation) | F-20 | handoff screen `home`, `web/CLAUDE.md` rules 15–16 | — | Yes | done | 2026-12-20 |
 
 ## Feature details
 ### F-00 — Project foundation

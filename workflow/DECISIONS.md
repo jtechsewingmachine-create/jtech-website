@@ -248,3 +248,10 @@ Sources: handoff UX "Home machines", "Garment work", "Owner help", §2 migration
 - **Numbers.** The format is already validated (10-digit Indian mobile, 6–9). Whether a number has WhatsApp cannot be checked beforehand. An undelivered message is not charged, but staff only hear of it once the delivery-status webhook exists (proposed, later item 1).
 · Owner in chat, 2026-12-19. · Defers P-19 · human
 
+
+## D-060 — Homepage showcase: a dark stage, both machines always visible, no auto-rotation (builder, owner's call delegated)
+2026-12-20 · F-21 · The owner asked for a more premium homepage, like premium bike and car brand sites, and suggested a machine picture that swaps to the embroidery machine every 2–3 seconds. The owner left the choice to the builder ("if you think that this is better for better UX… it's your call").
+- **Built:** the homepage header and hero are near-black (the old studio-hero feel). "Jtech" is white and the rest of the title is red. The two machines are lit tiles numbered 01/02. The name is laid over the photo on tablets and set under it on wide screens and phones. The photo zooms on hover, only when reduced motion is not requested. The gold running stitch from the footer closes the band, and the cream sections below are unchanged.
+- **Not built: the 2–3 s swap.** The handoff home screen says "No rotating banners", D13 says "no essential motion", and `web/CLAUDE.md` rule 15 forbids animation on page load. A carousel also hides one of the only two choices half of the time. Both machines stay visible and clickable instead.
+- The dark header is scoped to the homepage (`body:has(.home-hero)`), and other pages keep the white header. It is solid, not translucent, so the red "Find a shop" stays above 4.5:1 (axe).
+· Owner in chat, 2026-12-20. · builder

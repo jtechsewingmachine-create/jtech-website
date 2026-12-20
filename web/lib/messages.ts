@@ -477,7 +477,7 @@ const kn: Messages = {
   meta: { langName: "ಕನ್ನಡ" },
   preview: "ಮಾದರಿ ವಿವರಗಳಿರುವ ಪ್ರಿವ್ಯೂ ವೆಬ್‌ಸೈಟ್. ಇಲ್ಲಿರುವುದು ಯಾವುದೂ ಆಫರ್ ಅಲ್ಲ.",
   skip: "ಮುಖ್ಯ ವಿಷಯಕ್ಕೆ ಹೋಗಿ",
-  homeLabel: "Jtech ಸೂಯಿಂಗ್ ಮಷಿನ್ಸ್ ಮೊದಲ ಪುಟ",
+  homeLabel: "Jtech Sewing Machines ಮೊದಲ ಪುಟ", // keeps the logo's visible words (WCAG 2.5.3)
   nav: {
     main: "ಮುಖ್ಯ",
     machines: "ಮಷಿನ್‌ಗಳು",
