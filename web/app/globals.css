@@ -374,6 +374,8 @@ svg {
 
   .site-header__utils {
     justify-self: end;
+    flex-wrap: wrap;
+    justify-content: flex-end;
   }
 
   .site-nav {
@@ -383,8 +385,8 @@ svg {
 
   /* Columns size to their labels, so the longest ("Get embroidery done") keeps one line on a 360px+ phone. */
   .site-nav ul {
-    display: grid;
-    grid-template-columns: repeat(3, auto);
+    display: flex;
+    flex-wrap: wrap; /* one row normally; large phone fonts wrap tabs instead of scrolling sideways */
     justify-content: space-between;
   }
 
@@ -750,7 +752,7 @@ main:has(> .how:last-child) + .site-footer {
 
 .guidance__steps {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr));
   gap: 1rem 2rem;
   margin: 1rem 0 0;
   padding-left: 1.25rem;
@@ -941,7 +943,7 @@ main:has(> .how:last-child) + .site-footer {
 
 .facts > div {
   display: grid;
-  grid-template-columns: minmax(8rem, 2fr) 3fr;
+  grid-template-columns: minmax(min(8rem, 40%), 2fr) 3fr;
   gap: 1rem;
   padding: 0.6rem 0;
   border-bottom: 1px solid var(--border);
@@ -964,7 +966,7 @@ main:has(> .how:last-child) + .site-footer {
 @media (max-width: 48rem) {
   .detail-top,
   .detail-cols {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -1466,7 +1468,7 @@ body:has(.home-hero) .lang-switch__glyph {
 .machine-choices,
 .task-rows {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1rem;
   margin: 0;
   padding: 0;
@@ -1614,6 +1616,7 @@ body:has(.home-hero) .lang-switch__glyph {
   flex: 1;
   gap: 0.1rem;
   min-width: 0;
+  overflow-wrap: anywhere; /* large phone fonts */
 }
 
 .task-row__title {

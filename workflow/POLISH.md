@@ -13,6 +13,8 @@
 - F-17 QA-2: drafts use one tab-only slot (D-051). Opening another help task with `resume=1` discards the earlier draft. Consider one slot per scope with a short expiry if visitors lose drafts in practice.
 - F-18 QA-2: `/machines/demo-model-2/` (trailing slash) takes two hops (Next's 308 to remove the slash, then the 301). It ends at the right page; fold into one hop only if search tools flag it.
 - F-21 UI-2: at 320px in Kannada the "Example photo" tag wraps to two lines on the small home tile. Shorten the Kannada tag, or hide tags under 22rem, once real photos replace the examples (P-15).
+- Large-text sweep (found in F-21 QA-3): at 200% text-only size on a 360–390px phone, these still scroll sideways by up to 45px: `.option-card` (/machines/embroidery), `.split-card` (/machines/home-sewing, /embroidery-work), `.facts` pending rows (/machines/traditional, /support), and `.contact-fallback__actions` with the request form (/enquiry). On desktop, text-only 150–200% overflows the header utils and footer nav at 1024px. Whole-page zoom is fine. Fixed already: phone header tabs wrap, the homepage grids, `.guidance__steps` and `.detail-cols`.
+- Flaky test: `tests/qa/F-15-qa.spec.ts:92` ("double submit and back/forward") sometimes fails under full-suite load (mobile/webkit) and passes alone (297/297). Add a wait on the URL change after the second submit.
 
 ## Done 2026-12-19 (F-20 polish)
 - F-04 UI-5: on phones, Retry and Contact support share the row equally.
