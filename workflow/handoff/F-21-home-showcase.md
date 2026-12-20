@@ -1,6 +1,8 @@
 # Handoff — F-21: Homepage showcase
 
 ## Summary
+**Update 2026-12-20 (D-061):** the light homepage is back in use. This dark design is kept behind `HOME_THEME` in `web/app/page.tsx`; set it to `"dark"` to switch.
+
 Restyles only the homepage first screen into a dark "stage": a near-black header and hero, the title with "Jtech" in white and the rest in red, and the two machine choices as lit, numbered tiles (01 embroidery, 02 sewing). No content, route, data or copy changed. The owner's 2–3 s machine swap was deliberately not built (D-060).
 
 ## Docs this implements

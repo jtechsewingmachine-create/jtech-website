@@ -1190,9 +1190,20 @@ main:has(> .how:last-child) + .site-footer {
 
 /* --- Home hero: intro beside the choices on wide screens, above them on phones --- */
 
-/* F-21: a dark showcase (owner, 2026-12-20): machines lit on near-black, like a studio stage.
-   Hover only, never on load (rule 15); both machines always visible ("No rotating banners"). */
+/* ===== LIGHT homepage design (default, in use) — warm paper with soft red and gold light ===== */
 .home-hero {
+  background:
+    radial-gradient(60rem 30rem at 85% -10%, rgb(200 22 29 / 0.07), transparent 60%),
+    radial-gradient(36rem 20rem at 0% 70%, rgb(201 154 59 / 0.09), transparent 70%);
+  padding-block: clamp(1.5rem, 4vw, 4rem) clamp(1.5rem, 3vw, 2.5rem);
+}
+
+/* ===== DARK homepage design (F-21, D-060) — OFF for now =====
+   Switch: HOME_THEME in app/page.tsx ("light" | "dark"). Everything below applies only with
+   class .home-hero--dark, so nothing here needs commenting out or deleting.
+   Dark showcase (owner, 2026-12-20): machines lit on near-black, like a studio stage.
+   Hover only, never on load (rule 15); both machines always visible ("No rotating banners"). */
+.home-hero--dark {
   --focus: var(--on-dark); /* red is under 3:1 on ink (WCAG 1.4.11) */
   --hero-red: #ef3b42; /* lifted red: 5.1:1 on ink */
   --stage: #0d0b0a;
@@ -1206,7 +1217,7 @@ main:has(> .how:last-child) + .site-footer {
 }
 
 /* The footer's gold running stitch closes the dark band. */
-.home-hero::after {
+.home-hero--dark::after {
   content: "";
   position: absolute;
   inset: auto 0 0;
@@ -1215,66 +1226,66 @@ main:has(> .how:last-child) + .site-footer {
 }
 
 /* The homepage header joins the stage, so the first screen is all black. */
-body:has(.home-hero) .site-header {
+body:has(.home-hero--dark) .site-header {
   --focus: var(--on-dark);
   background: #0d0b0a; /* solid: over the paper page a translucent ink drops the red link under 4.5:1 */
   border-bottom-color: rgb(255 255 255 / 0.08);
   color: var(--on-dark);
 }
 
-body:has(.home-hero) .site-header__logo svg {
+body:has(.home-hero--dark) .site-header__logo svg {
   --logo-red: #e0262e; /* lifted for contrast on ink, as in the footer */
 }
 
-body:has(.home-hero) .site-nav a:hover {
+body:has(.home-hero--dark) .site-nav a:hover {
   background: rgb(255 255 255 / 0.08);
 }
 
-body:has(.home-hero) .util-link {
+body:has(.home-hero--dark) .util-link {
   color: #ef3b42;
 }
 
-body:has(.home-hero) .lang-switch {
+body:has(.home-hero--dark) .lang-switch {
   border-color: rgb(255 255 255 / 0.22);
   background: rgb(255 255 255 / 0.04);
   color: #fff;
 }
 
-body:has(.home-hero) .lang-switch:hover {
+body:has(.home-hero--dark) .lang-switch:hover {
   border-color: #fff;
 }
 
-body:has(.home-hero) .lang-switch__glyph {
+body:has(.home-hero--dark) .lang-switch__glyph {
   background: rgb(239 59 66 / 0.18);
   color: #ff6b70;
 }
 
-.home-hero h1,
-.home-hero .choices__q,
-.home-hero .machine-card__title,
-.home-hero .task-row__title {
+.home-hero--dark h1,
+.home-hero--dark .choices__q,
+.home-hero--dark .machine-card__title,
+.home-hero--dark .task-row__title {
   color: #fff;
 }
 
-.home-hero h1 {
+.home-hero--dark h1 {
   letter-spacing: -0.035em;
   line-height: 1.02;
 }
 
-.home-hero .accent,
-.home-hero .place,
-.home-hero .task-row__arrow {
+.home-hero--dark .accent,
+.home-hero--dark .place,
+.home-hero--dark .task-row__arrow {
   color: var(--hero-red);
 }
 
-.home-hero .place__note,
-.home-hero .home-hero__lede,
-.home-hero .machine-card__sub,
-.home-hero .task-row__sub {
+.home-hero--dark .place__note,
+.home-hero--dark .home-hero__lede,
+.home-hero--dark .machine-card__sub,
+.home-hero--dark .task-row__sub {
   color: var(--on-dark-muted);
 }
 
-.home-hero .choices__q {
+.home-hero--dark .choices__q {
   font-size: 0.8125rem;
   font-weight: 700;
   letter-spacing: 0.16em;
@@ -1282,84 +1293,84 @@ body:has(.home-hero) .lang-switch__glyph {
   color: var(--on-dark-muted);
 }
 
-.home-hero .machine-card {
+.home-hero--dark .machine-card {
   border-color: rgb(255 255 255 / 0.1);
   background: #171311;
   box-shadow: 0 30px 60px -30px rgb(0 0 0 / 0.9);
 }
 
-.home-hero .machine-card:hover {
+.home-hero--dark .machine-card:hover {
   border-color: rgb(239 59 66 / 0.65);
   box-shadow: 0 30px 70px -26px rgb(239 59 66 / 0.4);
 }
 
-.home-hero .machine-card__media img {
+.home-hero--dark .machine-card__media img {
   transition: scale 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .home-hero .machine-card:hover .machine-card__media img {
+  .home-hero--dark .machine-card:hover .machine-card__media img {
     scale: 1.06;
   }
 }
 
-.home-hero .machine-card__arrow {
+.home-hero--dark .machine-card__arrow {
   background: var(--red);
   color: #fff;
 }
 
-.home-hero .machine-card:hover .machine-card__arrow {
+.home-hero--dark .machine-card:hover .machine-card__arrow {
   background: #fff;
   color: var(--red);
 }
 
-.home-hero .task-row {
+.home-hero--dark .task-row {
   border-color: rgb(255 255 255 / 0.12);
   background: rgb(255 255 255 / 0.03);
 }
 
-.home-hero .task-row:hover {
+.home-hero--dark .task-row:hover {
   border-color: rgb(255 255 255 / 0.32);
   background: rgb(255 255 255 / 0.07);
 }
 
-.home-hero .task-row__icon {
+.home-hero--dark .task-row__icon {
   background: rgb(239 59 66 / 0.16);
   color: var(--hero-red);
 }
 
 /* Wide screens: tall showcase tiles, the name set over the lit photo with a quiet index number. */
 @media (min-width: 40.01rem) {
-  .home-hero .machine-choices {
+  .home-hero--dark .machine-choices {
     counter-reset: machine;
   }
 
-  .home-hero .machine-card {
+  .home-hero--dark .machine-card {
     position: relative;
     counter-increment: machine;
   }
 
-  .home-hero .machine-card__media {
+  .home-hero--dark .machine-card__media {
     aspect-ratio: 1 / 1;
   }
 
-  .home-hero .machine-card--emb .machine-card__media img {
+  .home-hero--dark .machine-card--emb .machine-card__media img {
     object-position: 45% 30%;
   }
 
   /* The whole machine, Jtech badge included, floats on the studio's own dark backdrop. */
-  .home-hero .machine-card--sew .machine-card__media {
+  .home-hero--dark .machine-card--sew .machine-card__media {
     background: #1d1c21; /* the studio photo's own backdrop */
   }
 
   /* Its edges fade into that backdrop, so the photo has no visible frame. */
-  .home-hero .machine-card--sew .machine-card__media img {
+  .home-hero--dark .machine-card--sew .machine-card__media img {
     mask-image: linear-gradient(180deg, transparent, #000 18%, #000 80%, transparent);
     object-position: 50% 22%;
     transform: scale(1.18);
   }
 
-  .home-hero .machine-card__media::after {
+  .home-hero--dark .machine-card__media::after {
     content: "";
     position: absolute;
     inset: 0;
@@ -1367,13 +1378,13 @@ body:has(.home-hero) .lang-switch__glyph {
     pointer-events: none;
   }
 
-  .home-hero .machine-card__body {
+  .home-hero--dark .machine-card__body {
     position: absolute;
     inset: auto 0 0;
     padding: 1.25rem 4.25rem 1.35rem 1.35rem;
   }
 
-  .home-hero .machine-card__body::before {
+  .home-hero--dark .machine-card__body::before {
     content: counter(machine, decimal-leading-zero) / "";
     color: var(--hero-red);
     font-size: 0.8125rem;
@@ -1381,11 +1392,11 @@ body:has(.home-hero) .lang-switch__glyph {
     letter-spacing: 0.16em;
   }
 
-  .home-hero .machine-card__title {
+  .home-hero--dark .machine-card__title {
     font-size: clamp(1.375rem, 2.2vw, 1.75rem);
   }
 
-  .home-hero .machine-card__arrow {
+  .home-hero--dark .machine-card__arrow {
     top: auto;
     bottom: 1.35rem;
     translate: none;
@@ -1394,26 +1405,28 @@ body:has(.home-hero) .lang-switch__glyph {
 
 @media (min-width: 64.01rem) {
   /* Two columns leave each tile narrow, so the name sits under the photo, which melts into the tile. */
-  .home-hero .machine-card__body {
+  .home-hero--dark .machine-card__body {
     position: relative;
     flex: 1;
     align-content: start;
     padding-top: 0.25rem;
   }
 
-  .home-hero .machine-card__media::after {
+  .home-hero--dark .machine-card__media::after {
     background: linear-gradient(180deg, transparent 62%, #171311 100%);
   }
 
-  .home-hero .machine-card__arrow {
+  .home-hero--dark .machine-card__arrow {
     bottom: 1.15rem;
   }
 
-  .home-hero .machine-card--sew .machine-card__media img {
+  .home-hero--dark .machine-card--sew .machine-card__media img {
     object-position: 50% 45%;
     transform: scale(1.12);
   }
 }
+
+/* ===== end of the DARK homepage design ===== */
 
 .home-hero__inner {
   display: grid;

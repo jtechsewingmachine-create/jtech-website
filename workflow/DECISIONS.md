@@ -255,3 +255,10 @@ Sources: handoff UX "Home machines", "Garment work", "Owner help", §2 migration
 - **Not built: the 2–3 s swap.** The handoff home screen says "No rotating banners", D13 says "no essential motion", and `web/CLAUDE.md` rule 15 forbids animation on page load. A carousel also hides one of the only two choices half of the time. Both machines stay visible and clickable instead.
 - The dark header is scoped to the homepage (`body:has(.home-hero)`), and other pages keep the white header. It is solid, not translucent, so the red "Find a shop" stays above 4.5:1 (axe).
 · Owner in chat, 2026-12-20. · builder
+
+## D-061 — Homepage: light design in use, dark design kept behind a switch (human)
+2026-12-20 · after F-21 · The owner liked the dark showcase (D-060) but worried it could feel overwhelming to buyers, so the original light homepage is back for now. The dark design is kept so it can return at any time.
+- **Switch:** `HOME_THEME` in `web/app/page.tsx` (`"light"` | `"dark"`). With `"dark"`, the hero gets `home-hero--dark` and the title gets its red accent span. Every dark style in `globals.css` sits between the "DARK homepage design" and "end of the DARK homepage design" markers, scoped to `.home-hero--dark`, so nothing is commented out or deleted.
+- **Light** is exactly the pre-F-21 homepage. The large-font fixes from the same day apply to both designs.
+- **Tests:** the dark-only checks in `tests/qa/F-21-home-showcase.spec.ts` skip themselves while light is on. With the switch on dark, all 136 pass.
+· Owner in chat, 2026-12-20. · Amends D-060 · human

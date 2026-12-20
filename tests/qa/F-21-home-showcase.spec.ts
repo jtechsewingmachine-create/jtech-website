@@ -1,13 +1,16 @@
 import { test, expect, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
-// F-21: dark homepage showcase. QA round 1.
+// F-21: homepage showcase (dark design behind a switch, light in use). QA round 1.
 const BASE = "http://127.0.0.1:3100";
 const EN = "Jtech sewing machines";
 const KN = "Jtech ಹೊಲಿಗೆ ಮಷಿನ್‌ಗಳು";
 const setLang = (page: Page, v: string) => page.context().addCookies([{ name: "lang", value: v, url: BASE }]);
 const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 const rgb = (s: string) => (s.match(/[\d.]+/g) ?? []).map(Number);
+// The dark design is kept behind HOME_THEME in web/app/page.tsx (D-061); its checks run only while it is on.
+const skipUnlessDark = async (page: Page) =>
+  test.skip((await page.locator(".home-hero--dark").count()) === 0, "dark homepage design is switched off (HOME_THEME)");
 
 for (const lang of ["en", "kn"]) {
   test(`${lang}: axe clean on /`, async ({ page }) => {
@@ -34,6 +37,7 @@ for (const lang of ["en", "kn"]) {
     expect(t).toBe(lang === "en" ? EN : KN);
     await expect(page.locator("h1")).toHaveText(lang === "en" ? EN : KN);
     expect(await page.locator("h1").evaluate((e) => e.getAttribute("id"))).toBe("home-title");
+    await skipUnlessDark(page);
     expect(await page.locator("h1 .accent").count()).toBe(1);
     expect(await page.locator("h1").evaluate((e) => (e as HTMLElement).innerText.replace(/\s+/g, " "))).toBe(lang === "en" ? EN : KN);
     const [h, a] = await Promise.all([
@@ -75,6 +79,7 @@ test("reduced motion: hover does not scale the photo and nothing animates on loa
 test("motion allowed: hover scales (control) and no animation runs on load", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/");
+  await skipUnlessDark(page);
   expect(await page.evaluate(() => document.getAnimations().filter((a) => a.playState === "running" && !(a as CSSTransition).transitionProperty).length)).toBe(0);
   const img = page.locator(".home-hero .machine-card__media img").first();
   await page.locator(".home-hero .machine-card").first().hover();
@@ -96,6 +101,7 @@ test("home: both machine tiles and the task rows are visible and link to the rig
 test("keyboard: header and tiles are reachable by Tab with a visible focus ring", async ({ page, browserName }) => {
   test.skip(browserName === "webkit", "Safari does not tab to links by default");
   await page.goto("/");
+  const dark = (await page.locator(".home-hero--dark").count()) > 0;
   const seen: { sel: string; outline: string; width: string; offsetColor: string }[] = [];
   for (let i = 0; i < 30; i++) {
     await page.keyboard.press("Tab");
@@ -118,9 +124,9 @@ test("keyboard: header and tiles are reachable by Tab with a visible focus ring"
     if (i2.inHeader || i2.inHero) {
       expect(i2.outline, i2.sel).not.toBe("none");
       expect(parseFloat(i2.width), i2.sel).toBeGreaterThanOrEqual(2);
-      // ring colour on dark parts must be light (>= on-dark), not the dark red/ink
+      // dark design only: the ring on dark parts must be light (>= on-dark), not the dark red/ink
       const c = rgb(i2.offsetColor);
-      expect(Math.min(c[0], c[1], c[2]) > 150 || c[0] > 200, `${i2.sel} ring ${i2.offsetColor}`).toBe(true);
+      if (dark) expect(Math.min(c[0], c[1], c[2]) > 150 || c[0] > 200, `${i2.sel} ring ${i2.offsetColor}`).toBe(true);
     }
   }
   const sels = seen.map((s) => s.sel).join(" ");
@@ -140,6 +146,7 @@ test("keyboard: focused tile is not clipped and shows ring inside viewport", asy
 
 test("header on / is dark and the nav/logo/util/lang link text meets 4.5:1 on it", async ({ page }) => {
   await page.goto("/");
+  await skipUnlessDark(page);
   const bg = await page.locator(".site-header").evaluate((e) => getComputedStyle(e).backgroundColor);
   expect(rgb(bg).slice(0, 3)).toEqual([13, 11, 10]);
   expect(rgb(bg).length === 3 || rgb(bg)[3] === 1).toBe(true);
@@ -160,6 +167,7 @@ for (const p of OTHER) {
 
 test("client-side navigation home -> machines -> home swaps the header theme each time", async ({ page }) => {
   await page.goto("/");
+  await skipUnlessDark(page);
   const bg = () => page.locator(".site-header").evaluate((e) => getComputedStyle(e).backgroundColor);
   expect(rgb(await bg()).slice(0, 3)).toEqual([13, 11, 10]);
   await page.locator(".site-header a[href='/machines']").first().click();

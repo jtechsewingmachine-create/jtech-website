@@ -14,6 +14,14 @@ export const metadata = seoFor(PATH);
  * Home (handoff screen `home`): two recognisable machine choices, two task rows, an assisted choice at
  * #choosing-help (kept from the old site), and how asking works. No rotating banners, no price.
  */
+
+/**
+ * Homepage look. Two designs are kept (owner, 2026-12-20; D-061):
+ *   "light" — warm paper background (in use now)
+ *   "dark"  — black stage, white + red title, numbered machine tiles (F-21)
+ * Change this one word to switch; the styles for both stay in globals.css.
+ */
+const HOME_THEME = "light" as "light" | "dark";
 type Props = { searchParams: Promise<{ shop?: string | string[] }> };
 
 export default async function Home({ searchParams }: Props) {
@@ -27,7 +35,7 @@ export default async function Home({ searchParams }: Props) {
     <>
       {/* A shop's QR or link (`?shop=CODE`, F-16): asks "Did this shop help you?"; nothing else changes. */}
       <ShopIntro code={shop} />
-      <section className="home-hero" aria-labelledby="home-title">
+      <section className={HOME_THEME === "dark" ? "home-hero home-hero--dark" : "home-hero"} aria-labelledby="home-title">
         <div className="container home-hero__inner">
           <div className="home-hero__intro">
             <p className="place">
@@ -38,8 +46,14 @@ export default async function Home({ searchParams }: Props) {
               </span>
             </p>
             <h1 id="home-title">
-              {/* "Jtech" stays white; the rest (sewing machines / ಹೊಲಿಗೆ ಮಷಿನ್‌ಗಳು) takes the red accent. */}
-              {brand} <span className="accent">{rest.join(" ")}</span>
+              {HOME_THEME === "dark" ? (
+                // Dark design: "Jtech" white, the rest (sewing machines / ಹೊಲಿಗೆ ಮಷಿನ್‌ಗಳು) in red.
+                <>
+                  {brand} <span className="accent">{rest.join(" ")}</span>
+                </>
+              ) : (
+                h.title
+              )}
             </h1>
             <p className="home-hero__lede">{h.lede}</p>
           </div>
